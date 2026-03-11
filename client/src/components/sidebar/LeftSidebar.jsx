@@ -1,5 +1,6 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import {
   HiSquares2X2,
   HiUserGroup,
@@ -9,6 +10,7 @@ import {
   HiCalendarDays,
   HiAcademicCap,
   HiArrowRightOnRectangle,
+  HiArrowLeftOnRectangle,
 } from "react-icons/hi2";
 
 /**
@@ -22,15 +24,18 @@ import {
  * - Full screen height with smooth transitions
  */
 const LeftSidebar = () => {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
   // Navigation menu items configuration
   const menuItems = [
     { name: "Dashboard", icon: HiSquares2X2, path: "/dashboard" },
     { name: "Recruitment", icon: HiUserGroup, path: "/recruitment" },
-    { name: "Interview", icon: HiUserCircle, path: "/interview" },
     { name: "Onboarding", icon: HiClipboardDocumentList, path: "/onboarding" },
-    { name: "Interview Task", icon: HiClipboardDocument, path: "/interview-task" },
-    { name: "Appointments", icon: HiCalendarDays, path: "/appointments" },
     { name: "Training", icon: HiAcademicCap, path: "/training" },
+    { name: "Attendance", icon: HiCalendarDays, path: "/attendance" },
+    { name: "Payroll", icon: HiClipboardDocument, path: "/payroll" },
+    { name: "Exit Management", icon: HiArrowLeftOnRectangle, path: "/exit" },
   ];
 
   return (
@@ -82,6 +87,10 @@ const LeftSidebar = () => {
       {/* Logout Button - Fixed at bottom */}
       <div className="px-4 py-6 border-t border-gray-100">
         <button 
+          onClick={() => {
+            logout();
+            navigate('/login');
+          }}
           className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-orange-600 rounded-lg transition-all duration-200"
           aria-label="Logout"
         >

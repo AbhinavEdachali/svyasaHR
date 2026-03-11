@@ -7,8 +7,12 @@ import {
   FiChevronDown,
 } from 'react-icons/fi'
 import ContextualBreadcrumb from './ContextualBreadcrumb'
+import { useAuth } from '../../context/AuthContext'
+import { useNavigate } from 'react-router-dom'
 
 const Header = ({ onTogglePanel }) => {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const notifExists = true
   const menuRef = useRef(null)
@@ -19,7 +23,7 @@ const Header = ({ onTogglePanel }) => {
         
         {/* Contextual Breadcrumb Navigation or Welcome Message */}
         <div className="flex items-center gap-2">
-          <ContextualBreadcrumb userName="Sara Anderson" />
+          <ContextualBreadcrumb userName={user?.name || "Guest"} />
         </div>
 
         {/* Search */}
@@ -67,7 +71,7 @@ const Header = ({ onTogglePanel }) => {
               className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-gray-50"
             >
               <div className="w-9 h-9 rounded-full bg-orange-400 text-white flex items-center justify-center font-semibold">
-                SA
+                {user?.name ? user.name.substring(0, 2).toUpperCase() : "GU"}
               </div>
               <FiChevronDown />
             </button>
@@ -77,7 +81,15 @@ const Header = ({ onTogglePanel }) => {
                 <button className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50">View Profile</button>
                 <button className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50">Settings</button>
                 <div className="border-t my-1" />
-                <button className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50">Logout</button>
+                <button 
+                  onClick={() => {
+                    logout()
+                    navigate('/login')
+                  }} 
+                  className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                >
+                  Logout
+                </button>
               </div>
             )}
           </div>

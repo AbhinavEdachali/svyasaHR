@@ -7,8 +7,10 @@ import {
   FiSmartphone,
   FiCpu,
 } from "react-icons/fi";
+import { useAuth } from "../../context/AuthContext";
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const [activeRowId, setActiveRowId] = useState(2);
 
   // Job positions data
@@ -116,7 +118,9 @@ const Dashboard = () => {
       <div className="bg-gradient-to-r from-orange-400 to-orange-500 rounded-2xl p-8 mb-10 flex items-center shadow-lg">
         {/* Left Content */}
         <div className="flex-1">
-          <h2 className="text-3xl font-bold text-white mb-2">Good Morning Sara</h2>
+          <h2 className="text-3xl font-bold text-white mb-2">
+            Good Morning {user?.name ? user.name.split(" ")[0] : "Guest"}
+          </h2>
           <p className="text-white text-opacity-90 mb-4 text-sm">
             You have 75 new applications. It is a lot of work for today!
             <br />

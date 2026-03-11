@@ -1,373 +1,231 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Search, Filter, MapPin, User, Mail, Briefcase, Calendar } from 'lucide-react';
-
-/**
- * =====================================================
- * APPLICANTS FOR JOB PAGE
- * =====================================================
- * 
- * WORKFLOW POSITION:
- * Recruitment Main → Job Openings → [APPLICANTS FOR JOB] → Candidate Profile → Screening/Interview/Offer
- * 
- * PURPOSE:
- * - Display all applicants for a specific job opening
- * - Allow HR to quickly screen, shortlist, or reject candidates
- * - Navigate to individual candidate profiles
- * - Move candidates through the recruitment pipeline
- * 
- * NAVIGATION:
- * - Back button: Returns to Job Openings page (uses React Router navigate)
- * - View Profile: Navigates to Candidate Profile page (future feature)
- * - Empty state CTA: Navigates to Resume Library (future feature)
- * 
- * ROUTING:
- * - Route: /recruitment/jobs/:jobId/applicants
- * - Extracts jobId from URL parameters
- * - Maps jobId to job details from mock data
- * 
- * DATA FLOW:
- * - Receives jobId from URL route params
- * - Manages local state for filters, search, and applicant status
- * - Mock data only (no API calls)
- */
-
-// Mock job data - in production, this would come from an API
-const mockJobsDatabase = [
-  {
-    id: 1,
-    title: 'Frontend Developer',
-    department: 'Engineering',
-    location: 'San Francisco, CA'
-  },
-  {
-    id: 2,
-    title: 'UI/UX Designer',
-    department: 'Design',
-    location: 'New York, NY'
-  },
-  {
-    id: 3,
-    title: 'Backend Engineer',
-    department: 'Engineering',
-    location: 'Remote'
-  },
-  {
-    id: 4,
-    title: 'Content Writer',
-    department: 'Marketing',
-    location: 'Austin, TX'
-  },
-  {
-    id: 5,
-    title: 'HR Specialist',
-    department: 'Human Resources',
-    location: 'Los Angeles, CA'
-  }
-];
+import { ArrowLeft, Search, Filter, MapPin, User, Users, Mail, Briefcase, Calendar, ChevronRight, Download, MoreVertical, X } from 'lucide-react';
 
 const ApplicantsForJob = () => {
   const navigate = useNavigate();
   const { jobId } = useParams();
   
-  // Get job details from mock database based on jobId from URL
-  const jobData = mockJobsDatabase.find(job => job.id === parseInt(jobId)) || mockJobsDatabase[0];
-  // =====================================================
-  // MOCK DATA: Applicants for this job
-  // =====================================================
-  const mockApplicants = [
-    {
-      id: 1,
-      name: 'Sarah Johnson',
-      email: 'sarah.johnson@email.com',
-      experience: '5 years',
-      appliedDate: '2025-01-20',
-      status: 'new', // new, shortlisted, rejected
-      phone: '+1 (555) 123-4567',
-      skills: ['React', 'JavaScript', 'CSS', 'Tailwind']
-    },
-    {
-      id: 2,
-      name: 'Alex Chen',
-      email: 'alex.chen@email.com',
-      experience: '3 years',
-      appliedDate: '2025-01-18',
-      status: 'new',
-      phone: '+1 (555) 234-5678',
-      skills: ['React', 'TypeScript', 'Node.js']
-    },
-    {
-      id: 3,
-      name: 'Emma Davis',
-      email: 'emma.davis@email.com',
-      experience: '7 years',
-      appliedDate: '2025-01-15',
-      status: 'shortlisted',
-      phone: '+1 (555) 345-6789',
-      skills: ['React', 'Vue', 'Angular', 'JavaScript']
-    },
-    {
-      id: 4,
-      name: 'Michael Rodriguez',
-      email: 'michael.r@email.com',
-      experience: '2 years',
-      appliedDate: '2025-01-10',
-      status: 'new',
-      phone: '+1 (555) 456-7890',
-      skills: ['React', 'CSS-in-JS', 'Responsive Design']
-    },
-    {
-      id: 5,
-      name: 'Priya Patel',
-      email: 'priya.patel@email.com',
-      experience: '6 years',
-      appliedDate: '2025-01-08',
-      status: 'rejected',
-      phone: '+1 (555) 567-8901',
-      skills: ['React', 'Next.js', 'Performance Optimization']
-    },
-    {
-      id: 6,
-      name: 'James Wilson',
-      email: 'james.wilson@email.com',
-      experience: '4 years',
-      appliedDate: '2025-01-05',
-      status: 'new',
-      phone: '+1 (555) 678-9012',
-      skills: ['React', 'GraphQL', 'Web Performance']
-    }
-  ];
+  const [loading, setLoading] = useState(true);
+  
+  // MOCK: Job Details
+  const [jobData, setJobData] = useState(null);
+  
+  // MOCK: Applicants
+  const [applicants, setApplicants] = useState([]);
 
-  // =====================================================
-  // STATE MANAGEMENT
-  // =====================================================
-  const [applicants, setApplicants] = useState(mockApplicants);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all'); // all, new, shortlisted, rejected
-  const [experienceFilter, setExperienceFilter] = useState('all'); // all, 0-2, 2-5, 5+
-  const [skillsFilter, setSkillsFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all'); 
+  const [experienceFilter, setExperienceFilter] = useState('all'); 
 
-  // =====================================================
-  // FILTERING & SEARCH LOGIC
-  // =====================================================
+  useEffect(() => {
+    // Simulate API fetch
+    setTimeout(() => {
+      setJobData({
+        id: parseInt(jobId) || 1,
+        title: 'Senior Frontend Developer',
+        department: 'Engineering',
+        location: 'Remote',
+        status: 'Active',
+      });
+      
+      setApplicants([
+         {
+          id: 101,
+          name: 'Sarah Johnson',
+          email: 'sarah.j@example.com',
+          experience: '5 years',
+          experienceYears: 5,
+          appliedDate: '2026-03-08',
+          status: 'new',
+          matchScore: 92,
+          skills: ['React', 'TypeScript', 'Tailwind']
+        },
+        {
+          id: 102,
+          name: 'Alex Chen',
+          email: 'alex.chen@example.com',
+          experience: '8 years',
+          experienceYears: 8,
+          appliedDate: '2026-03-07',
+          status: 'shortlisted',
+          matchScore: 88,
+          skills: ['Vue', 'JavaScript', 'Node.js']
+        },
+        {
+          id: 103,
+          name: 'Emma Davis',
+          email: 'edavis@example.com',
+          experience: '2 years',
+          experienceYears: 2,
+          appliedDate: '2026-03-05',
+          status: 'rejected',
+          matchScore: 45,
+          skills: ['HTML', 'CSS', 'jQuery']
+        },
+        {
+          id: 104,
+          name: 'Michael Rodriguez',
+          email: 'm.rodriguez@example.com',
+          experience: '4 years',
+          experienceYears: 4,
+          appliedDate: '2026-03-09',
+          status: 'new',
+          matchScore: 78,
+          skills: ['React', 'Redux', 'SASS']
+        },
+        {
+          id: 105,
+          name: 'Priya Patel',
+          email: 'priya.p@example.com',
+          experience: '6 years',
+          experienceYears: 6,
+          appliedDate: '2026-03-10',
+          status: 'shortlisted',
+          matchScore: 95,
+          skills: ['React', 'Next.js', 'Framer Motion']
+        }
+      ]);
+      setLoading(false);
+    }, 600);
+  }, [jobId]);
+
   const filteredApplicants = useMemo(() => {
     return applicants.filter((applicant) => {
-      // Search filter
       const matchesSearch = searchTerm === '' || 
         applicant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         applicant.email.toLowerCase().includes(searchTerm.toLowerCase());
 
-      // Status filter
       const matchesStatus = statusFilter === 'all' || applicant.status === statusFilter;
 
-      // Experience filter
       let matchesExperience = true;
       if (experienceFilter !== 'all') {
-        const yearsMatch = applicant.experience.match(/\d+/);
-        const years = yearsMatch ? parseInt(yearsMatch[0]) : 0;
-        if (experienceFilter === '0-2') matchesExperience = years <= 2;
-        if (experienceFilter === '2-5') matchesExperience = years > 2 && years <= 5;
-        if (experienceFilter === '5+') matchesExperience = years > 5;
+        if (experienceFilter === '0-2') matchesExperience = applicant.experienceYears <= 2;
+        if (experienceFilter === '3-5') matchesExperience = applicant.experienceYears > 2 && applicant.experienceYears <= 5;
+        if (experienceFilter === '5+') matchesExperience = applicant.experienceYears > 5;
       }
 
-      // Skills filter
-      const matchesSkills = skillsFilter === '' ||
-        applicant.skills.some(skill => 
-          skill.toLowerCase().includes(skillsFilter.toLowerCase())
-        );
-
-      return matchesSearch && matchesStatus && matchesExperience && matchesSkills;
+      return matchesSearch && matchesStatus && matchesExperience;
     });
-  }, [applicants, searchTerm, statusFilter, experienceFilter, skillsFilter]);
+  }, [applicants, searchTerm, statusFilter, experienceFilter]);
 
-  // =====================================================
-  // ACTION HANDLERS
-  // =====================================================
-  const handleBackToJobs = () => {
-    // Navigate back to Job Openings page using React Router
-    navigate('/recruitment/jobs');
-  };
+  const handleBackToJobs = () => navigate('/recruitment/jobs');
+  const handleViewProfile = (applicantId) => navigate(`/recruitment/candidates/${applicantId}`);
 
-  const handleViewProfile = (applicantId, applicantName) => {
-    // Navigate to Candidate Profile page
-    navigate(`/recruitment/candidates/${applicantId}`);
-  };
-
-  const handleGoToResumeLibrary = () => {
-    // TODO: Future implementation - navigate to Resume Library page
-    // Route would be: /recruitment/resume-library
-    console.log('Navigating to Resume Library');
-    alert('Feature coming soon: Resume Library');
-  };
-
-  const handleShortlist = (applicantId) => {
+  const handleStatusChange = (applicantId, newStatus) => {
     setApplicants(applicants.map(app =>
-      app.id === applicantId ? { ...app, status: 'shortlisted' } : app
+      app.id === applicantId ? { ...app, status: newStatus } : app
     ));
   };
 
-  const handleReject = (applicantId) => {
-    setApplicants(applicants.map(app =>
-      app.id === applicantId ? { ...app, status: 'rejected' } : app
-    ));
-  };
-
-  // Helper function to format date
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
-  // Get status badge styling
   const getStatusBadge = (status) => {
     switch(status) {
       case 'new':
-        return 'bg-blue-50 text-blue-700 border border-blue-200';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'shortlisted':
-        return 'bg-orange-50 text-orange-700 border border-orange-200';
+        return 'bg-green-50 text-green-700 border-green-200';
       case 'rejected':
-        return 'bg-red-50 text-red-700 border border-red-200';
+        return 'bg-red-50 text-red-700 border-red-200';
       default:
-        return 'bg-gray-50 text-gray-700 border border-gray-200';
+        return 'bg-gray-50 text-gray-700 border-gray-200';
     }
   };
 
-  const getStatusLabel = (status) => {
-    return status.charAt(0).toUpperCase() + status.slice(1);
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setExperienceFilter('all');
   };
 
-  // =====================================================
-  // RENDER: EMPTY STATE
-  // =====================================================
-  if (applicants.length === 0) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-5xl mx-auto">
-          {/* Back Button */}
-          <button
-            onClick={handleBackToJobs}
-            className="flex items-center gap-2 text-gray-700 hover:text-orange-600 mb-8 transition-colors"
-          >
-            <ArrowLeft size={20} />
-            <span className="font-medium">Back to Job Openings</span>
-          </button>
-
-          {/* Empty State Card */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-16 text-center">
-            <div className="flex justify-center mb-6">
-              <div className="bg-gray-100 rounded-full p-4">
-                <Briefcase size={32} className="text-gray-400" />
-              </div>
-            </div>
-            <h2 className="text-2xl font-semibold text-gray-800 mb-3">
-              No Applicants Yet
-            </h2>
-            <p className="text-gray-600 mb-8 max-w-md mx-auto">
-              There are no applicants for this job opening yet. 
-              Check back soon or explore our resume library to find candidates.
-            </p>
-            <div className="flex gap-4 justify-center">
-              <button
-                onClick={handleBackToJobs}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-              >
-                Back to Job Openings
-              </button>
-              <button
-                onClick={handleGoToResumeLibrary}
-                className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors font-medium"
-              >
-                Go to Resume Library
-              </button>
-            </div>
-          </div>
+      <div className="flex-1 p-8 flex items-center justify-center min-h-screen bg-gray-50/50">
+        <div className="flex flex-col items-center gap-4 text-orange-500 animate-pulse">
+          <Users size={32} />
+          <p className="text-sm font-medium text-gray-500">Loading Candidates...</p>
         </div>
       </div>
     );
   }
 
-  // =====================================================
-  // RENDER: MAIN PAGE
-  // =====================================================
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="flex-1 overflow-y-auto bg-gray-50/50 min-h-screen">
+      
       {/* HEADER SECTION */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-6 py-8">
-          {/* Back Button */}
-          <button
-            onClick={handleBackToJobs}
-            className="flex items-center gap-2 text-gray-700 hover:text-orange-600 mb-6 transition-colors"
-          >
-            <ArrowLeft size={20} />
-            <span className="font-medium">Back to Job Openings</span>
-          </button>
+      <div className="bg-white border-b border-gray-100 px-8 py-6 sticky top-0 z-10">
+        <button
+          onClick={handleBackToJobs}
+          className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-orange-600 transition-colors mb-4"
+        >
+          <ArrowLeft size={16} />
+          Back to Job Openings
+        </button>
 
-          {/* Page Title & Job Info */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                {jobData.title}
-              </h1>
-              <div className="flex items-center gap-4 text-gray-600">
-                <div className="flex items-center gap-1">
-                  <Briefcase size={16} />
-                  <span>{jobData.department}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <MapPin size={16} />
-                  <span>{jobData.location}</span>
-                </div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{jobData?.title}</h1>
+              <span className="px-2.5 py-0.5 text-xs font-semibold bg-green-50 text-green-700 border border-green-200 rounded-full">
+                {jobData?.status}
+              </span>
+            </div>
+            <div className="flex items-center gap-4 text-sm text-gray-500 font-medium">
+              <div className="flex items-center gap-1.5">
+                <Briefcase size={16} className="text-gray-400" />
+                {jobData?.department}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <MapPin size={16} className="text-gray-400" />
+                {jobData?.location}
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-4xl font-bold text-orange-600">
-                {applicants.length}
-              </div>
-              <p className="text-gray-600 text-sm">Total Applicants</p>
-            </div>
+          </div>
+          
+          <div className="flex gap-3">
+            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+              <Download size={16} />
+              Export
+            </button>
           </div>
         </div>
       </div>
 
-      {/* MAIN CONTENT */}
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <div className="p-8 max-w-7xl mx-auto">
         
-        {/* FILTER & SEARCH SECTION */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 mb-8">
-          <div className="flex items-center gap-2 mb-6">
-            <Filter size={20} className="text-gray-700" />
-            <h2 className="text-lg font-semibold text-gray-800">Filters & Search</h2>
-          </div>
+        {/* METRICS ROW */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          {[
+            { label: 'Total Applicants', value: applicants.length, color: 'text-gray-900' },
+            { label: 'New Reviews', value: applicants.filter(a => a.status === 'new').length, color: 'text-blue-600' },
+            { label: 'Shortlisted', value: applicants.filter(a => a.status === 'shortlisted').length, color: 'text-green-600' },
+            { label: 'Rejected', value: applicants.filter(a => a.status === 'rejected').length, color: 'text-gray-400' },
+          ].map((stat, i) => (
+            <div key={i} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col">
+              <span className="text-sm font-medium text-gray-500 mb-1">{stat.label}</span>
+              <span className={`text-2xl font-bold ${stat.color}`}>{stat.value}</span>
+            </div>
+          ))}
+        </div>
 
-          {/* Search Bar */}
-          <div className="mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+        {/* FILTER & SEARCH */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div className="md:col-span-5 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
                 type="text"
-                placeholder="Search by candidate name or email..."
+                placeholder="Search candidates by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
               />
             </div>
-          </div>
-
-          {/* Filter Controls - Grid Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {/* Status Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Application Status
-              </label>
+            <div className="md:col-span-3">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all appearance-none"
+                style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
               >
                 <option value="all">All Statuses</option>
                 <option value="new">New</option>
@@ -375,269 +233,126 @@ const ApplicantsForJob = () => {
                 <option value="rejected">Rejected</option>
               </select>
             </div>
-
-            {/* Experience Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Experience Range
-              </label>
+            <div className="md:col-span-3">
               <select
                 value={experienceFilter}
                 onChange={(e) => setExperienceFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all appearance-none"
+                style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
               >
-                <option value="all">All Levels</option>
-                <option value="0-2">0-2 years</option>
-                <option value="2-5">2-5 years</option>
-                <option value="5+">5+ years</option>
+                <option value="all">All Experience Levels</option>
+                <option value="0-2">0 - 2 Years</option>
+                <option value="3-5">3 - 5 Years</option>
+                <option value="5+">5+ Years</option>
               </select>
             </div>
-
-            {/* Skills Filter */}
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Skills (Search)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g., React, TypeScript..."
-                value={skillsFilter}
-                onChange={(e) => setSkillsFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
-              />
+            <div className="md:col-span-1 flex items-center justify-end">
+               {(searchTerm || statusFilter !== 'all' || experienceFilter !== 'all') && (
+                 <button onClick={clearFilters} className="text-gray-400 hover:text-gray-600 transition-colors p-2" title="Clear Filters">
+                   <X size={20} />
+                 </button>
+               )}
             </div>
           </div>
-
-          {/* Reset Filters Button - Optional */}
-          {(searchTerm || statusFilter !== 'all' || experienceFilter !== 'all' || skillsFilter) && (
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setExperienceFilter('all');
-                setSkillsFilter('');
-              }}
-              className="mt-4 text-sm text-orange-600 hover:text-orange-700 font-medium"
-            >
-              Reset Filters
-            </button>
-          )}
         </div>
 
-        {/* RESULTS COUNT */}
-        <div className="mb-4 text-gray-600 text-sm font-medium">
-          Showing {filteredApplicants.length} of {applicants.length} applicants
-        </div>
-
-        {/* NO RESULTS STATE */}
-        {filteredApplicants.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-12 text-center">
-            <Search className="mx-auto mb-4 text-gray-400" size={32} />
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">
-              No Applicants Match Your Filters
-            </h3>
-            <p className="text-gray-600 mb-6">
-              Try adjusting your search or filters to find candidates
-            </p>
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setExperienceFilter('all');
-                setSkillsFilter('');
-              }}
-              className="inline-block px-4 py-2 text-orange-600 hover:bg-orange-50 rounded-lg font-medium transition-colors"
-            >
-              Clear All Filters
-            </button>
-          </div>
-        ) : (
-          /* APPLICANTS TABLE */
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-            <table className="w-full">
+        {/* CANDIDATES TABLE */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          {filteredApplicants.length === 0 ? (
+             <div className="p-16 text-center flex flex-col items-center justify-center">
+               <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 text-gray-400">
+                 <Search size={32} />
+               </div>
+               <h3 className="text-lg font-bold text-gray-900 mb-2">No Candidates Found</h3>
+               <p className="text-sm text-gray-500 mb-6">No applicants match your current filter criteria.</p>
+               <button onClick={clearFilters} className="px-4 py-2 font-medium text-sm text-orange-600 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
+                 Reset Filters
+               </button>
+             </div>
+          ) : (
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                    Candidate
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                    Experience
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                    Applied Date
-                  </th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-right text-sm font-semibold text-gray-700">
-                    Actions
-                  </th>
+                <tr className="bg-gray-50/80 border-b border-gray-100">
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Candidate Profile</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Experience</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Match Score</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
-              <tbody>
-                {filteredApplicants.map((applicant, index) => (
-                  <tr
-                    key={applicant.id}
-                    className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
-                      index === filteredApplicants.length - 1 ? 'border-b-0' : ''
-                    }`}
-                  >
-                    {/* Candidate Name & Email */}
+              <tbody className="divide-y divide-gray-100">
+                {filteredApplicants.map((applicant) => (
+                  <tr key={applicant.id} className="hover:bg-orange-50/30 transition-colors group">
                     <td className="px-6 py-4">
-                      <div className="flex items-start gap-3">
-                        <div className="flex-shrink-0">
-                          <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-                            <User size={20} className="text-orange-600" />
-                          </div>
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-orange-700 font-bold shadow-sm">
+                          {applicant.name.charAt(0)}
                         </div>
-                        <div className="flex-1">
-                          <p className="font-semibold text-gray-900">
+                        <div>
+                          <div className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors cursor-pointer" onClick={() => handleViewProfile(applicant.id)}>
                             {applicant.name}
-                          </p>
-                          <div className="flex items-center gap-1 text-gray-600 text-sm mt-1">
-                            <Mail size={14} />
-                            <a 
-                              href={`mailto:${applicant.email}`}
-                              className="text-orange-600 hover:text-orange-700 transition-colors"
-                            >
-                              {applicant.email}
-                            </a>
+                          </div>
+                          <div className="text-xs text-gray-500 mt-0.5">{applicant.email}</div>
+                          <div className="flex gap-1 mt-1.5">
+                            {applicant.skills.slice(0, 2).map((skill, i) => (
+                              <span key={i} className="text-[10px] font-medium px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">{skill}</span>
+                            ))}
+                            {applicant.skills.length > 2 && <span className="text-[10px] font-medium px-1.5 py-0.5 bg-gray-50 text-gray-400 rounded">+{applicant.skills.length - 2}</span>}
                           </div>
                         </div>
                       </div>
                     </td>
-
-                    {/* Experience */}
                     <td className="px-6 py-4">
-                      <p className="text-gray-900 font-medium">
-                        {applicant.experience}
-                      </p>
+                      <div className="text-sm font-medium text-gray-900">{applicant.experience}</div>
+                      <div className="text-xs text-gray-400 mt-1">Applied: {new Date(applicant.appliedDate).toLocaleDateString()}</div>
                     </td>
-
-                    {/* Applied Date */}
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-gray-700">
-                        <Calendar size={16} className="text-gray-400" />
-                        <span>{formatDate(applicant.appliedDate)}</span>
+                      <div className="flex items-center gap-2">
+                        <div className="w-16 h-2 bg-gray-100 rounded-full overflow-hidden">
+                          <div 
+                            className={`h-full rounded-full ${applicant.matchScore > 80 ? 'bg-green-400' : applicant.matchScore > 60 ? 'bg-yellow-400' : 'bg-red-400'}`}
+                            style={{ width: `${applicant.matchScore}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-bold text-gray-700">{applicant.matchScore}%</span>
                       </div>
                     </td>
-
-                    {/* Status Badge */}
                     <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(applicant.status)}`}>
-                        {getStatusLabel(applicant.status)}
+                      <span className={`px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded border ${getStatusBadge(applicant.status)}`}>
+                        {applicant.status}
                       </span>
                     </td>
-
-                    {/* Action Buttons */}
-                    <td className="px-6 py-4">
-                      <div className="flex justify-end gap-2">
-                        {/* View Profile Button */}
-                        <button
-                          onClick={() => handleViewProfile(applicant.id, applicant.name)}
-                          className="px-3 py-1.5 text-sm font-medium text-orange-600 border border-orange-300 rounded-lg hover:bg-orange-50 transition-colors"
-                          title="Navigate to Candidate Profile page"
-                        >
-                          View Profile
-                        </button>
-
-                        {/* Shortlist Button - Only if not rejected */}
-                        {applicant.status !== 'rejected' && (
-                          <button
-                            onClick={() => handleShortlist(applicant.id)}
-                            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-                              applicant.status === 'shortlisted'
-                                ? 'bg-orange-600 text-white'
-                                : 'text-orange-600 border border-orange-300 hover:bg-orange-50'
-                            }`}
-                            title="Shortlist this candidate for next round"
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-2 text-sm">
+                        {applicant.status !== 'rejected' && applicant.status !== 'shortlisted' && (
+                          <button 
+                            onClick={() => handleStatusChange(applicant.id, 'shortlisted')}
+                            className="font-semibold text-green-600 hover:bg-green-50 px-3 py-1.5 rounded-lg transition-colors"
                           >
-                            {applicant.status === 'shortlisted' ? '✓ Shortlisted' : 'Shortlist'}
+                            Shortlist
                           </button>
                         )}
-
-                        {/* Reject Button - Only if not rejected */}
                         {applicant.status !== 'rejected' && (
-                          <button
-                            onClick={() => handleReject(applicant.id)}
-                            className="px-3 py-1.5 text-sm font-medium text-red-600 border border-red-300 rounded-lg hover:bg-red-50 transition-colors"
-                            title="Reject this candidate"
+                          <button 
+                            onClick={() => handleStatusChange(applicant.id, 'rejected')}
+                            className="font-semibold text-gray-400 hover:text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
                           >
                             Reject
                           </button>
                         )}
-
-                        {/* Rejected State - Show badge instead of buttons */}
-                        {applicant.status === 'rejected' && (
-                          <div className="text-red-600 font-medium text-sm px-3 py-1.5">
-                            Rejected
-                          </div>
-                        )}
+                        <button onClick={() => handleViewProfile(applicant.id)} className="p-2 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors">
+                          <ChevronRight size={18} />
+                        </button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      {/* ===== OPTIONAL UPGRADE PLACEHOLDERS (COMMENTED) ===== */}
-      {/* 
-        FUTURE ENHANCEMENTS:
-        
-        1. BULK ACTIONS
-           - Checkbox column for multi-select
-           - Bulk shortlist / reject buttons in footer
-           - Implementation: Add state for selectedIds, render checkboxes, add footer bar
-        
-        2. RESUME PREVIEW MODAL
-           - Click on candidate row to preview resume
-           - Inline PDF viewer or modal drawer
-           - Implementation: Add modal state, render PDF viewer, integrate resume API
-        
-        3. ASSIGN RECRUITER
-           - Dropdown to assign recruiter to each candidate
-           - Recruiter assignment column
-           - Implementation: Add recruiter state, dropdown in table, update UI
-        
-        4. AI RESUME MATCH SCORE
-           - Add match score column (visual bar)
-           - Show % match based on job requirements
-           - Color coding: Red (0-30%), Yellow (30-70%), Green (70%+)
-           - Implementation: Add score data to mock, render progress bar, add legend
-        
-        5. COMMUNICATION LOG
-           - Track emails/messages sent to candidates
-           - Last contact date, contact history
-           - Implementation: Add communication state, modal to view history
-        
-        6. BATCH EMAIL
-           - Send emails to selected candidates
-           - Email template selection
-           - Implementation: Add modal with template picker, batch send logic
-        
-        7. SORTING
-           - Click column headers to sort
-           - Sort by name, date, experience, status
-           - Implementation: Add sort state (key, direction), update filtered list
-        
-        8. PAGINATION
-           - Show 10 per page, add pagination controls
-           - Previous/Next buttons, page indicators
-           - Implementation: Add currentPage state, slice data, add controls
-        
-        9. EXPORT CANDIDATES
-           - Export to CSV
-           - Download selected candidates list
-           - Implementation: Add export function, format data, trigger download
-        
-        10. INTERVIEW SCHEDULING
-            - Schedule interview directly from table
-            - Calendar picker, time slot selection
-            - Implementation: Add scheduling modal, calendar integration
-      */}
+      </div>
     </div>
   );
 };

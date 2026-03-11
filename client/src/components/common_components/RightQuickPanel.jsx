@@ -7,8 +7,10 @@ import {
   FiX,
   FiPlay,
 } from "react-icons/fi";
+import { useAuth } from "../../context/AuthContext";
 
 const RightQuickPanel = () => {
+  const { user } = useAuth();
   const [selectedDay, setSelectedDay] = useState(24);
 
   // Schedule calendar days
@@ -84,14 +86,14 @@ const RightQuickPanel = () => {
           </div>
 
           {/* User Avatar */}
-          <div className="w-12 h-12 bg-gradient-to-br from-orange-300 to-orange-400 rounded-full flex items-center justify-center text-white font-bold text-lg">
-            SA
+          <div className="w-12 h-12 bg-gradient-to-br from-orange-300 to-orange-400 rounded-full flex items-center justify-center text-white font-bold text-lg uppercase">
+            {user?.name ? user.name.substring(0, 2) : "GU"}
           </div>
         </div>
 
         {/* User Info */}
         <div className="text-right">
-          <h4 className="font-semibold text-gray-900 text-sm">Sara Anderson</h4>
+          <h4 className="font-semibold text-gray-900 text-sm">{user?.name || "Guest"}</h4>
           <button className="text-orange-500 hover:text-orange-600 text-xs font-medium mt-1 transition duration-200">
             View profile →
           </button>

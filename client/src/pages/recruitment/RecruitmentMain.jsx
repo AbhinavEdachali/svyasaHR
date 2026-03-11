@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   FiBriefcase,
   FiUsers,
@@ -6,279 +7,288 @@ import {
   FiCalendar,
   FiCheckCircle,
   FiChevronRight,
+  FiTrendingUp,
+  FiClock,
   FiFileText,
-} from 'react-icons/fi'
-import { useNavigate } from "react-router-dom"
-
-/*
-  RecruitmentMain.jsx
-  
-  PRIMARY ENTRY POINT for the Recruitment Module.
-  
-  This page visualizes the complete recruitment workflow:
-  
-  WORKFLOW STAGES:
-  1. Recruitment Main Page (THIS PAGE) ← START
-     ↓
-  2. Job Openings Page (manage roles)
-     ↓
-  3. Applicants for a Job (view applications)
-     ↓
-  4. Candidate Profile Page (individual candidate details)
-     ↓
-  5. Screening / Document Verification (verify qualifications)
-     ↓
-  6. Interview Pipeline (schedule & conduct interviews)
-     ↓
-  7. Offer & Joining (send offers, onboarding handoff)
-     ↓
-  8. Onboarding Module (transitions to HR onboarding)
-  
-  PAGE SECTIONS:
-  1. Header: Title + "Create Job Opening" CTA
-  2. KPI Cards: Snapshot of workflow stages (Open Positions, New Applicants, etc.)
-  3. Pipeline Snapshot: Horizontal progression view
-  4. Quick Navigation: Entry points to each workflow stage
-  5. Recent Activity: Mock activity log showing movement through workflow
-  
-  Technical:
-  - UI only (no backend, no API calls)
-  - Static mock data
-  - Well-commented for future extension
-*/
+  FiMoreVertical,
+  FiFilter
+} from 'react-icons/fi';
 
 const RecruitmentMain = () => {
-  const navigate = useNavigate()
-  
-  /*
-    Mock KPI data representing key workflow stages.
-    Each KPI corresponds to a step in the recruitment journey:
-    
-    1. Open Positions → Job Openings Page
-    2. New Applicants → Applicants for a Job Page
-    3. In Screening → Screening / Document Verification Page
-    4. Interviews Scheduled → Interview Pipeline Page
-  */
-  const kpis = [
-    {
-      label: 'Open Positions',
-      value: 12,
-      description: 'Active job openings',
-      icon: <FiBriefcase className="text-orange-500" />,
-      stage: 'Job Management',
-    },
-    {
-      label: 'New Applicants',
-      value: 34,
-      description: 'Unreviewed applications',
-      icon: <FiUsers className="text-orange-500" />,
-      stage: 'Initial Review',
-    },
-    {
-      label: 'In Screening',
-      value: 18,
-      description: 'Candidates being evaluated',
-      icon: <FiList className="text-orange-500" />,
-      stage: 'Screening Phase',
-    },
-    {
-      label: 'Interviews',
-      value: 7,
-      description: 'Scheduled interviews',
-      icon: <FiCalendar className="text-orange-500" />,
-      stage: 'Interview Phase',
-    },
-  ]
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
 
-  /*
-    Pipeline data visualizing the progression from application to onboarding.
-    Reflects the 5 major workflow stages visible on this hub page.
-  */
-  const pipeline = [
-    { name: 'Resume Review', count: 24, pct: 40, stage: 'Initial screening' },
-    { name: 'Screening', count: 18, pct: 30, stage: 'Document verification' },
-    { name: 'Interview', count: 7, pct: 12, stage: 'Multiple rounds' },
-    { name: 'Offer', count: 3, pct: 5, stage: 'Negotiation' },
-    { name: 'Onboarding', count: 2, pct: 3, stage: 'Transition to HR' },
-  ]
+  // --- MOCK DATA ---
+  // In a real application, these would be fetched via useEffect from the API.
+  const [metrics, setMetrics] = useState({
+    openPositions: 0,
+    newApplicants: 0,
+    inScreening: 0,
+    interviewsScheduled: 0,
+  });
 
-  /*
-    Quick Navigation: Entry points to each workflow stage.
-    Each card represents a distinct page/workflow in the recruitment module.
-    
-    Navigation Flow:
-    1. Job Openings → Manage roles (STAGE 2)
-    2. Resume Library → Global applicant pool (STAGE 2-3)
-    3. Shortlisted Candidates → Screening flow (STAGE 4-5)
-    4. Interview Pipeline → Interview stages (STAGE 6)
-    5. Offers & Joining → Onboarding handoff (STAGE 7-8)
-  */
-  const quickNav = [
-    {
-      title: 'Job Openings',
-      desc: 'Create and manage job postings',
-      icon: <FiBriefcase />,
-      stage: 'Step 2',
-      order: 1,
-    },
-    {
-      title: 'Resume Library',
-      desc: 'Browse all applications and candidates',
-      icon: <FiFileText />,
-      stage: 'Step 2-3',
-      order: 2,
-    },
-    {
-      title: 'Shortlisted Candidates',
-      desc: 'View & manage shortlisted profiles',
-      icon: <FiUsers />,
-      stage: 'Step 4-5',
-      order: 3,
-    },
-    {
-      title: 'Interview Pipeline',
-      desc: 'Schedule and track interviews',
-      icon: <FiCalendar />,
-      stage: 'Step 6',
-      order: 4,
-    },
-    {
-      title: 'Offers & Joining',
-      desc: 'Send offers and coordinate joining',
-      icon: <FiCheckCircle />,
-      stage: 'Step 7-8',
-      order: 5,
-    },
-  ]
+  const [recentApplications, setRecentApplications] = useState([]);
+  const [pipelineStats, setPipelineStats] = useState([]);
 
-  /*
-    Recent Activity Feed: Shows movement through workflow stages.
-    Reinforces the multi-page navigation flow to HR users.
-  */
-  const activities = [
-    'John Doe shortlisted for Frontend Developer (moved to screening)',
-    'Interview scheduled for UI Designer on 2026-01-30',
-    'Offer sent to Backend Engineer - awaiting response',
-    'New application: Jane Smith for PHP Developer (in review)',
-    'Robert Chen completed onboarding handoff',
-  ]
+  useEffect(() => {
+    // Simulate API fetch delay
+    setTimeout(() => {
+      setMetrics({
+        openPositions: 12,
+        newApplicants: 34,
+        inScreening: 18,
+        interviewsScheduled: 7,
+      });
+
+      setPipelineStats([
+        { stage: 'Applied', count: 145, color: 'bg-blue-500' },
+        { stage: 'Screening', count: 48, color: 'bg-indigo-500' },
+        { stage: 'Interview', count: 18, color: 'bg-orange-500' },
+        { stage: 'Offered', count: 4, color: 'bg-green-500' },
+        { stage: 'Hired', count: 2, color: 'bg-emerald-600' },
+      ]);
+
+      setRecentApplications([
+        { id: 1, name: "Sarah Jenkins", role: "Senior Frontend Engineer", status: "New", appliedAt: "2 hours ago", avatar: "SJ" },
+        { id: 2, name: "Michael Chen", role: "Product Designer", status: "Screening", appliedAt: "4 hours ago", avatar: "MC" },
+        { id: 3, name: "Amelia Rodriguez", role: "HR Manager", status: "Interview", appliedAt: "1 day ago", avatar: "AR" },
+        { id: 4, name: "David Kim", role: "Backend Developer", status: "Offered", appliedAt: "2 days ago", avatar: "DK" },
+      ]);
+
+      setLoading(false);
+    }, 800);
+  }, []);
+
+  const getStatusBadge = (status) => {
+    const styles = {
+      'New': 'bg-blue-50 text-blue-600 border-blue-100',
+      'Screening': 'bg-indigo-50 text-indigo-600 border-indigo-100',
+      'Interview': 'bg-orange-50 text-orange-600 border-orange-100',
+      'Offered': 'bg-green-50 text-green-600 border-green-100',
+    };
+    return (
+      <span className={`px-2.5 py-1 text-xs font-medium rounded-full border ${styles[status] || 'bg-gray-50 text-gray-600 border-gray-100'}`}>
+        {status}
+      </span>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="flex-1 p-8 flex items-center justify-center animate-pulse">
+        <div className="flex flex-col items-center gap-4 text-orange-500">
+          <FiBriefcase size={32} className="animate-bounce" />
+          <p className="text-sm font-medium text-gray-500">Loading Recruitment Data...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6">
-      {/* Page Header */}
-      <div className="flex items-center justify-between mb-6">
+    <div className="flex-1 overflow-y-auto bg-gray-50/50 p-8 min-h-screen">
+      
+      {/* PAGE HEADER */}
+      <div className="flex items-center justify-between mb-8">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900">Recruitment</h2>
-          <p className="text-sm text-gray-500">Overview of hiring activities</p>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Recruitment Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-1">Manage job openings, candidates, and hiring workflows.</p>
         </div>
-
-        <div>
-          <button
-            onClick={() => navigate("/recruitment/jobs")}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg shadow-sm hover:bg-orange-600 transition"
+        <div className="flex gap-3">
+          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm">
+            <FiFileText />
+            <span>Generate Report</span>
+          </button>
+          <button 
+            onClick={() => navigate('/recruitment/jobs')}
+            className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-lg transition-colors shadow-sm shadow-orange-500/20"
           >
             <FiBriefcase />
-            <span>Go to Job Openings</span>
+            <span>Manage Jobs</span>
           </button>
         </div>
       </div>
 
-      {/* KPI / Summary Cards */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
-        {kpis.map((k) => (
-          <div key={k.label} className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+      {/* METRICS GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {[
+          { label: 'Active Jobs', value: metrics.openPositions, icon: FiBriefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: 'New Apps', value: metrics.newApplicants, icon: FiUsers, color: 'text-orange-600', bg: 'bg-orange-50' },
+          { label: 'In Screening', value: metrics.inScreening, icon: FiList, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+          { label: 'Interviews', value: metrics.interviewsScheduled, icon: FiCalendar, color: 'text-green-600', bg: 'bg-green-50' }
+        ].map((metric, idx) => (
+          <div key={idx} className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-sm text-gray-500">{k.label}</div>
-                <div className="mt-2 text-2xl font-semibold text-gray-900">{k.value}</div>
+                <p className="text-sm font-medium text-gray-500">{metric.label}</p>
+                <h3 className="text-3xl font-bold text-gray-900 mt-2">{metric.value}</h3>
               </div>
-              <div className="text-2xl">{k.icon}</div>
+              <div className={`p-3 rounded-lg ${metric.bg} ${metric.color}`}>
+                <metric.icon size={20} />
+              </div>
+            </div>
+            <div className="flex items-center gap-1 mt-4 text-xs font-medium text-green-600">
+              <FiTrendingUp size={12} />
+              <span>+12% from last week</span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Recruitment Pipeline Snapshot */}
-      <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 mb-6">
-        <h3 className="text-sm font-medium text-gray-700 mb-4">Recruitment Pipeline</h3>
-        <div className="flex items-center gap-4">
-          {pipeline.map((s) => (
-            <div key={s.name} className="flex-1 bg-gray-50 rounded-lg p-3">
-              <div className="flex items-center justify-between">
-                <div className="text-sm font-medium text-gray-800">{s.name}</div>
-                <div className="text-sm text-gray-500">{s.count}</div>
-              </div>
-              <div className="mt-3 h-2 bg-white rounded-full overflow-hidden border border-gray-100">
-                <div className="h-2 bg-orange-400 rounded-full" style={{ width: `${s.pct}%` }} />
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* MAIN COLUMN (Left - 2/3 width) */}
+        <div className="lg:col-span-2 space-y-8">
+          
+          {/* HIRING PIPELINE VIEW */}
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-gray-900">Total Hiring Pipeline</h2>
+              <button 
+                onClick={() => navigate('/recruitment/pipeline')}
+                className="text-sm font-medium text-orange-600 hover:text-orange-700 flex items-center gap-1"
+              >
+                View full pipeline <FiChevronRight size={16} />
+              </button>
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        {/* Quick Navigation */}
-        <div className="col-span-2">
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 mb-4">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Quick Navigation</h3>
-            <div className="grid grid-cols-3 gap-3">
-              {quickNav.map((q) => {
-                const handleNavigation = () => {
-                  if (q.title === 'Job Openings') navigate('/recruitment/jobs');
-                  else if (q.title === 'Interview Pipeline') navigate('/recruitment/pipeline');
-                  else if (q.title === 'Offers & Joining') navigate('/recruitment/offers-joining');
-                  else if (q.title === 'Resume Library') alert('Resume Library - Coming Soon');
-                  else if (q.title === 'Shortlisted Candidates') alert('Shortlisted Candidates - Coming Soon');
-                };
-                return (
-                  <button 
-                    key={q.title} 
-                    onClick={handleNavigation}
-                    className="text-left p-3 bg-gray-50 rounded-lg hover:shadow-md transition border border-transparent hover:border-gray-100"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-100 text-orange-600 rounded-md">{q.icon}</div>
-                      <div>
-                        <div className="font-semibold text-gray-900">{q.title}</div>
-                        <div className="text-sm text-gray-500">{q.desc}</div>
-                      </div>
-                      <div className="ml-auto text-gray-300"><FiChevronRight /></div>
+            
+            <div className="relative pt-8 pb-4">
+              <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-100 -translate-y-1/2 rounded-full hidden sm:block"></div>
+              <div className="grid grid-cols-5 gap-4 relative z-10">
+                {pipelineStats.map((stat, idx) => (
+                  <div key={idx} className="flex flex-col items-center">
+                    <div className={`w-12 h-12 rounded-full ${stat.color} text-white flex items-center justify-center font-bold shadow-md mb-3 ring-4 ring-white`}>
+                      {stat.count}
                     </div>
-                  </button>
-                );
-              })}
+                    <span className="text-sm font-medium text-gray-700 whitespace-nowrap">{stat.stage}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Optional commented upgrades */}
-          {/*
-            Optional upgrades (not implemented):
-            - Analytics charts (hiring trends)
-            - SLA indicators (time-to-hire)
-            - Recruiter performance metrics
-            - Export reports
-            - AI resume match score
-            - Bulk actions
-          */}
+          {/* RECENT APPLICATIONS TABLE */}
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-gray-900">Recent Applications</h2>
+              <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
+                <FiFilter size={18} />
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-50/50">
+                    <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Candidate</th>
+                    <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Applied Role</th>
+                    <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Time</th>
+                    <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {recentApplications.map((app) => (
+                    <tr key={app.id} className="hover:bg-gray-50/50 transition-colors group cursor-pointer">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold">
+                            {app.avatar}
+                          </div>
+                          <span className="text-sm font-semibold text-gray-900">{app.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-sm text-gray-600">{app.role}</span>
+                      </td>
+                      <td className="px-6 py-4">
+                        {getStatusBadge(app.status)}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                          <FiClock size={12} />
+                          <span>{app.appliedAt}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <button className="text-gray-400 hover:text-orange-600 p-1 opacity-0 group-hover:opacity-100 transition-all">
+                          <FiChevronRight size={18} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="p-4 border-t border-gray-100 bg-gray-50/30 text-center">
+              <button className="text-sm font-medium text-orange-600 hover:text-orange-700">
+                View all applications
+              </button>
+            </div>
+          </div>
+
         </div>
 
-        {/* Recent Activity Feed */}
-        <div>
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Recent Activity</h3>
-            <ul className="space-y-2 text-sm text-gray-700">
-              {activities.map((a, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <div className="mt-1 w-2 h-2 bg-orange-400 rounded-full flex-shrink-0" />
-                  <div>{a}</div>
-                </li>
+        {/* SIDEBAR COLUMN (Right - 1/3 width) */}
+        <div className="space-y-8">
+          
+          {/* QUICK ACTIONS */}
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+            <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Quick Actions</h2>
+            <div className="space-y-3">
+              {[
+                { title: 'Create Job Opening', desc: 'Draft a new requirement', icon: FiBriefcase, path: '/recruitment/jobs' },
+                { title: 'Schedule Interview', desc: 'Set up candidate meetings', icon: FiCalendar, path: '/recruitment/pipeline' },
+                { title: 'Draft Offer Letter', desc: 'Prepare joining documents', icon: FiCheckCircle, path: '/recruitment/offers-joining' }
+              ].map((action, idx) => (
+                <button 
+                  key={idx}
+                  onClick={() => navigate(action.path)}
+                  className="w-full flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:border-orange-200 hover:bg-orange-50/30 transition-all group text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-gray-50 group-hover:bg-orange-100 group-hover:text-orange-600 text-gray-500 rounded-md transition-colors">
+                      <action.icon size={18} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">{action.title}</p>
+                      <p className="text-xs text-gray-500">{action.desc}</p>
+                    </div>
+                  </div>
+                  <FiChevronRight className="text-gray-400 group-hover:text-orange-500 transition-colors" />
+                </button>
               ))}
-            </ul>
+            </div>
           </div>
+
+          {/* UPCOMING INTERVIEWS WIDGET */}
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Today's Interviews</h2>
+              <span className="bg-orange-100 text-orange-700 text-xs font-bold px-2 py-0.5 rounded-full">3</span>
+            </div>
+            <div className="space-y-4">
+              {[
+                { time: '10:00 AM', type: 'Technical', candidate: 'Michael Chen', role: 'Product Designer' },
+                { time: '01:30 PM', type: 'HR Round', candidate: 'Sarah Jenkins', role: 'Frontend Engineer' },
+                { time: '04:00 PM', type: 'Final', candidate: 'Amelia Rodriguez', role: 'HR Manager' }
+              ].map((interview, idx) => (
+                <div key={idx} className="flex gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors border-l-2 border-transparent hover:border-orange-500 cursor-pointer">
+                  <div className="text-xs font-bold text-gray-900 w-16 pt-0.5">{interview.time}</div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">{interview.candidate}</p>
+                    <p className="text-xs text-gray-500">{interview.type} • {interview.role}</p>
+                  </div>
+                </div>
+               ))}
+            </div>
+            <button className="w-full mt-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              View Calendar
+            </button>
+          </div>
+
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default RecruitmentMain
+export default RecruitmentMain;

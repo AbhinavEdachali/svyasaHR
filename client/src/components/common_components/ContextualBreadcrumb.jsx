@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronRight, Home, ChevronDown, Briefcase, Users, Calendar, FileText, CheckCircle } from 'lucide-react';
+import { ChevronRight, Home, ChevronDown, Briefcase, Users, Calendar, FileText, CheckCircle, FileCheck, GraduationCap } from 'lucide-react';
 
 /**
  * =====================================================
@@ -101,6 +101,74 @@ const BREADCRUMB_CONFIG = {
       { label: 'Recruitment', path: '/recruitment', hasDropdown: true },
       { label: 'Offers & Joining', path: '/recruitment/offers-joining', current: true }
     ]
+  },
+  '/onboarding': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Onboarding', path: '/onboarding', current: true }
+    ],
+    hasDropdown: true,
+    dropdownPosition: 1 // Position in breadcrumbs array to attach dropdown
+  },
+  '/onboarding/new-joiners': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Onboarding', path: '/onboarding', hasDropdown: true },
+      { label: 'New Joiners', path: '/onboarding/new-joiners', current: true }
+    ]
+  },
+  '/onboarding/joiner/:joinerId': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Onboarding', path: '/onboarding', hasDropdown: true },
+      { label: 'New Joiners', path: '/onboarding/new-joiners' },
+      { label: 'Onboarding Profile', path: null, current: true }
+    ]
+  },
+  '/onboarding/joiner/:joinerId/documents': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Onboarding', path: '/onboarding', hasDropdown: true },
+      { label: 'New Joiners', path: '/onboarding/new-joiners' },
+      { label: 'Onboarding Profile', path: null },
+      { label: 'Document Verification', path: null, current: true }
+    ]
+  },
+  '/training': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Training', path: '/training', current: true }
+    ],
+    hasDropdown: false,
+  },
+  '/training/programs': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Training', path: '/training' },
+      { label: 'Training Programs', path: '/training/programs', current: true }
+    ]
+  },
+  '/training/trainees': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Training', path: '/training' },
+      { label: 'Trainees', path: '/training/trainees', current: true }
+    ]
+  },
+  '/training/trainee/:traineeId': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Training', path: '/training' },
+      { label: 'Trainees', path: '/training/trainees' },
+      { label: 'Training Profile', path: null, current: true }
+    ]
+  },
+  '/exit': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Exit Management', path: '/exit', current: true }
+    ],
+    hasDropdown: false,
   }
 };
 
@@ -139,6 +207,103 @@ const RECRUITMENT_QUICK_NAV = [
     ]
   }
 ];
+
+// =====================================================
+// ONBOARDING QUICK NAVIGATION DROPDOWN
+// =====================================================
+/**
+ * Dropdown menu that appears under "Onboarding" breadcrumb.
+ * Allows quick jumps to key onboarding pages without backtracking.
+ * 
+ * Categories:
+ * - Joiner Management: New Joiners, Joiner Profiles
+ * - Document & Verification: Document Verification
+ * - Process: Induction & Orientation, Training Assignment
+ */
+const ONBOARDING_QUICK_NAV = [
+  {
+    category: 'Joiner Management',
+    items: [
+      { label: 'Onboarding Overview', path: '/onboarding', icon: Home },
+      { label: 'New Joiners', path: '/onboarding/new-joiners', icon: Users }
+    ]
+  },
+  {
+    category: 'Document & Verification',
+    items: [
+      { label: 'Document Verification', path: '#', icon: FileCheck, disabled: true }
+    ]
+  },
+  {
+    category: 'Onboarding Process',
+    items: [
+      { label: 'Induction & Orientation', path: '#', icon: Briefcase, disabled: true },
+      { label: 'Training Assignment', path: '#', icon: GraduationCap, disabled: true }
+    ]
+  }
+];
+
+// =====================================================
+// COMPONENT: Onboarding Quick Nav Dropdown
+// =====================================================
+/**
+ * Dropdown menu for quick navigation to onboarding pages.
+ * Shows contextual categories and quick links.
+ */
+const OnboardingQuickNav = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
+
+  if (!isOpen) return null;
+
+  const handleNavigation = (path, disabled) => {
+    if (disabled) {
+      alert('This feature is coming soon!');
+      return;
+    }
+    if (path !== '#') {
+      navigate(path);
+      onClose();
+    }
+  };
+
+  return (
+    <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-50">
+      {ONBOARDING_QUICK_NAV.map((section, idx) => (
+        <div key={idx}>
+          {/* Section Header */}
+          <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            {section.category}
+          </div>
+
+          {/* Section Items */}
+          {section.items.map((item, itemIdx) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={itemIdx}
+                onClick={() => handleNavigation(item.path, item.disabled)}
+                disabled={item.disabled}
+                className={`w-full text-left px-4 py-2 flex items-center gap-3 text-sm transition-colors ${
+                  item.disabled
+                    ? 'text-gray-400 cursor-not-allowed opacity-60'
+                    : 'text-gray-700 hover:bg-orange-50 hover:text-orange-700'
+                }`}
+              >
+                <Icon size={16} className="flex-shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+
+          {/* Divider */}
+          {idx < ONBOARDING_QUICK_NAV.length - 1 && (
+            <div className="my-1 border-t border-gray-100" />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 // =====================================================
 // COMPONENT: Recruitment Quick Nav Dropdown
@@ -341,10 +506,20 @@ const ContextualBreadcrumb = ({ userName = 'User' }) => {
 
               {/* Dropdown Menu */}
               {hasDropdown && (
-                <RecruitmentQuickNav
-                  isOpen={openDropdown === idx}
-                  onClose={() => setOpenDropdown(null)}
-                />
+                <>
+                  {breadcrumbs[idx].label === 'Recruitment' && (
+                    <RecruitmentQuickNav
+                      isOpen={openDropdown === idx}
+                      onClose={() => setOpenDropdown(null)}
+                    />
+                  )}
+                  {breadcrumbs[idx].label === 'Onboarding' && (
+                    <OnboardingQuickNav
+                      isOpen={openDropdown === idx}
+                      onClose={() => setOpenDropdown(null)}
+                    />
+                  )}
+                </>
               )}
             </div>
           </div>
