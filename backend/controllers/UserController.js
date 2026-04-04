@@ -76,7 +76,7 @@ const upload = multer({ storage });
 
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
     const existingUser = await User.findOne({ email });
     if (existingUser)
@@ -88,6 +88,7 @@ const register = async (req, res) => {
       name,
       email,
       password: hashedPassword,
+      role: role || 'employee',
     });
 
     res.status(201).json({ message: "User registered successfully" });

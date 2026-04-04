@@ -38,7 +38,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import {
   BookOpen,
   Clock,
@@ -179,7 +179,6 @@ const CATEGORY_COLORS = {
 };
 
 export const TrainingPrograms = () => {
-  const navigate = useNavigate();
   const [programs] = useState(mockTrainingPrograms);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -397,11 +396,10 @@ export const TrainingPrograms = () => {
                     <div>
                       <p className="text-xs font-semibold text-gray-600 uppercase">Status</p>
                       <div
-                        className={`flex items-center gap-1 mt-1 font-medium text-sm ${
-                          program.status === 'active'
+                        className={`flex items-center gap-1 mt-1 font-medium text-sm ${program.status === 'active'
                             ? 'text-green-700'
                             : 'text-gray-600'
-                        }`}
+                          }`}
                       >
                         <StatusIcon size={14} />
                         {program.status === 'active' ? 'Active' : 'Inactive'}
@@ -447,11 +445,10 @@ export const TrainingPrograms = () => {
                     <button
                       onClick={() => handleAssignProgram(program.id)}
                       disabled={program.status !== 'active'}
-                      className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-1 ${
-                        program.status === 'active'
+                      className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-1 ${program.status === 'active'
                           ? 'bg-green-100 text-green-700 border border-green-300 hover:bg-green-200'
                           : 'bg-gray-100 text-gray-600 border border-gray-300 cursor-not-allowed'
-                      }`}
+                        }`}
                     >
                       <Zap size={14} />
                       Assign Program

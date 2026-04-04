@@ -10,9 +10,28 @@ import OffersAndJoining from "../pages/recruitment/OffersAndJoining";
 import OnboardingRoutes from "./OnboardingRoutes";
 import TrainingRoutes from "./TrainingRoutes";
 import ExitRoutes from "./ExitRoutes";
-import AttendanceMain from "../pages/attendance/AttendanceMain";
+import AttendanceRoutes from "./AttendanceRoutes";
+import EmployeeRoutes from "./EmployeeRoutes";
 import PayrollMain from "../pages/payroll/PayrollMain";
+import EmployeeAttendance from "../pages/attendance/EmployeeAttendance";
+import { useAuth } from "../context/AuthContext";
+
 const AppRoutes = () => {
+  const { user } = useAuth();
+  
+  // Isolated Routing for Basic Employees
+  if (user?.role === 'employee') {
+    return (
+      <Routes>
+        <Route path="/" element={<Navigate to="/my-attendance" replace />} />
+        <Route path="/my-attendance" element={<EmployeeAttendance />} />
+        {/* Further employee self-service routes can map here */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  // Master Routing for HR Managers & Admins
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -34,7 +53,10 @@ const AppRoutes = () => {
       <Route path="/exit/*" element={<ExitRoutes />} />
       
       {/* Attendance Module */}
-      <Route path="/attendance" element={<AttendanceMain />} />
+      <Route path="/attendance/*" element={<AttendanceRoutes />} />
+
+      {/* Employee Module */}
+      <Route path="/employees/*" element={<EmployeeRoutes />} />
 
       {/* Payroll Module */}
       <Route path="/payroll" element={<PayrollMain />} />

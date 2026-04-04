@@ -17,9 +17,11 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: [
       "admin",
-      "hr_manager"
+      "hr_manager",
+      "employee",
+      "candidate"
     ],
-    default: "hr_manager",
+    default: "employee",
   },
   otp: { type: String },
   otpExpires: { type: Date },

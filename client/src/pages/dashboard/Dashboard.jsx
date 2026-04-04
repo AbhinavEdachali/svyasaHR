@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { FiSearch, FiPlus, FiMoreVertical } from "react-icons/fi";
 import {
   FiUsers,
@@ -11,7 +11,7 @@ import { useAuth } from "../../context/AuthContext";
 
 const Dashboard = () => {
   const { user } = useAuth();
-  const [activeRowId, setActiveRowId] = useState(2);
+
 
   // Job positions data
   const jobPositions = [
@@ -188,7 +188,7 @@ const Dashboard = () => {
 
           {/* Table Rows */}
           <div>
-            {recruitmentData.map((row, index) => (
+            {recruitmentData.map((row) => (
               <div
                 key={row.id}
                 className={`grid grid-cols-4 gap-6 px-6 py-4 border-b border-gray-100 items-center transition duration-200 ${

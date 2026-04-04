@@ -26,7 +26,7 @@
  * - Training resource management
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Users,
@@ -211,7 +211,16 @@ const getKPIMetrics = (trainees) => {
 
 export const TrainingMain = () => {
   const navigate = useNavigate();
-  const [trainees] = useState(mockTrainees);
+  const [trainees, setTrainees] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate API fetch delay
+    setTimeout(() => {
+      setTrainees(mockTrainees);
+      setLoading(false);
+    }, 800);
+  }, []);
 
   /**
    * COMPUTED METRICS
@@ -291,6 +300,17 @@ export const TrainingMain = () => {
       alert(`${item.title} - Coming Soon!`);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex-1 overflow-y-auto min-h-screen bg-white p-8 flex items-center justify-center animate-pulse">
+        <div className="flex flex-col items-center gap-4 text-orange-500">
+          <BookOpen size={48} className="animate-bounce" />
+          <p className="text-sm font-medium text-gray-500 uppercase tracking-widest">Loading Training Data...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -423,26 +443,26 @@ export const TrainingMain = () => {
                 trainee.trainingStatus === 'assigned'
                   ? 'bg-blue-50'
                   : trainee.trainingStatus === 'in_progress'
-                  ? 'bg-amber-50'
-                  : 'bg-green-50';
+                    ? 'bg-amber-50'
+                    : 'bg-green-50';
               const stageText =
                 trainee.trainingStatus === 'assigned'
                   ? 'text-blue-600'
                   : trainee.trainingStatus === 'in_progress'
-                  ? 'text-amber-600'
-                  : 'text-green-600';
+                    ? 'text-amber-600'
+                    : 'text-green-600';
               const stageBorder =
                 trainee.trainingStatus === 'assigned'
                   ? 'border-blue-300'
                   : trainee.trainingStatus === 'in_progress'
-                  ? 'border-amber-300'
-                  : 'border-green-300';
+                    ? 'border-amber-300'
+                    : 'border-green-300';
               const stageLogo =
                 trainee.trainingStatus === 'assigned'
                   ? ListChecks
                   : trainee.trainingStatus === 'in_progress'
-                  ? Clock
-                  : CheckCircle;
+                    ? Clock
+                    : CheckCircle;
               const StageLogo = stageLogo;
 
               return (
@@ -490,8 +510,8 @@ export const TrainingMain = () => {
                         {trainee.trainingStatus === 'assigned'
                           ? 'Assigned'
                           : trainee.trainingStatus === 'in_progress'
-                          ? 'In Progress'
-                          : 'Completed'}
+                            ? 'In Progress'
+                            : 'Completed'}
                       </span>
                     </div>
                   </div>

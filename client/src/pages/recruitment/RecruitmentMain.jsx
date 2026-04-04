@@ -75,10 +75,10 @@ const RecruitmentMain = () => {
 
   if (loading) {
     return (
-      <div className="flex-1 p-8 flex items-center justify-center animate-pulse">
+      <div className="flex-1 overflow-y-auto bg-gray-50/30 p-8 min-h-screen flex items-center justify-center animate-pulse">
         <div className="flex flex-col items-center gap-4 text-orange-500">
-          <FiBriefcase size={32} className="animate-bounce" />
-          <p className="text-sm font-medium text-gray-500">Loading Recruitment Data...</p>
+          <FiBriefcase size={48} className="animate-bounce" />
+          <p className="text-sm font-medium text-gray-500 uppercase tracking-widest">Loading Recruitment Data...</p>
         </div>
       </div>
     );
