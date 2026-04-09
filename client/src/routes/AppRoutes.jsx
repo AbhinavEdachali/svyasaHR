@@ -1,12 +1,7 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "../pages/dashboard/Dashboard";
-import RecruitmentMain from "../pages/recruitment/RecruitmentMain";
-import JobOpenings from "../pages/recruitment/JobOpenings";
-import ApplicantsForJob from "../pages/recruitment/ApplicantsForJob";
-import CandidateProfile from "../pages/recruitment/CandidateProfile";
-import InterviewPipeline from "../pages/recruitment/InterviewPipeline";
-import OffersAndJoining from "../pages/recruitment/OffersAndJoining";
+import RecruitmentRoutes from "./RecruitmentRoutes";
 import OnboardingRoutes from "./OnboardingRoutes";
 import TrainingRoutes from "./TrainingRoutes";
 import ExitRoutes from "./ExitRoutes";
@@ -36,12 +31,8 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/recruitment" element={<RecruitmentMain />} />
-      <Route path="/recruitment/jobs" element={<JobOpenings />} />
-      <Route path="/recruitment/jobs/:jobId/applicants" element={<ApplicantsForJob />} />
-      <Route path="/recruitment/candidates/:candidateId" element={<CandidateProfile />} />
-      <Route path="/recruitment/pipeline" element={<InterviewPipeline />} />
-      <Route path="/recruitment/offers-joining" element={<OffersAndJoining />} />
+      {/* Recruitment Module */}
+      <Route path="/recruitment/*" element={<RecruitmentRoutes />} />
       
       {/* Onboarding Module Routes */}
       <Route path="/onboarding/*" element={<OnboardingRoutes />} />
