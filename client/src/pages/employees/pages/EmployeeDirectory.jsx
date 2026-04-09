@@ -4,20 +4,21 @@ import { Upload, Download, Plus, FileSpreadsheet } from 'lucide-react';
 import EmployeeFilters from '../components/EmployeeFilters';
 import EmployeeTable from '../components/EmployeeTable';
 import EmployeeStats from '../components/EmployeeStats';
-import AddEmployeeModal from '../modals/AddEmployeeModal';
+
 import DeleteEmployeeModal from '../modals/DeleteEmployeeModal';
 import { useEmployees } from '../../../components/employees/EmployeeContext';
+import { useNavigate } from "react-router-dom";
 
 const EmployeeDirectory = () => {
   const { employees, addEmployee, deleteEmployee } = useEmployees();
   const location = useLocation();
-
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
   const [sortOrder, setSortOrder] = useState('desc');
   
-  const [isAddOpen, setIsAddOpen] = useState(false);
+ 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedEmp, setSelectedEmp] = useState(null);
 
@@ -52,21 +53,7 @@ const EmployeeDirectory = () => {
     return result;
   }, [employees, searchTerm, deptFilter, typeFilter, sortOrder]);
 
-  const handleAddSubmit = (data) => {
-    addEmployee({
-      name: `${data.firstName} ${data.lastName}`,
-      department: data.department,
-      designation: data.designation,
-      type: data.type,
-      joiningDate: data.joiningDate || new Date().toISOString().split('T')[0],
-      status: 'Active',
-      avatar: data.firstName[0] + data.lastName[0],
-      email: data.email,
-      phone: data.phone,
-      salary: data.salary
-    });
-    setIsAddOpen(false);
-  };
+
 
   const handleDeleteConfirm = () => {
     if (selectedEmp) {
@@ -118,7 +105,7 @@ const EmployeeDirectory = () => {
               <span className="hidden sm:inline">Export CSV</span>
             </button>
             <button 
-              onClick={() => setIsAddOpen(true)}
+              onClick={() => navigate("/employees/add")}
               className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white shadow-sm rounded-lg text-sm font-bold transition-colors"
             >
               <Plus size={16} />
@@ -136,7 +123,7 @@ const EmployeeDirectory = () => {
         />
       </div>
 
-      <AddEmployeeModal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} onSubmit={handleAddSubmit} />
+    
       <DeleteEmployeeModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} onConfirm={handleDeleteConfirm} employeeName={selectedEmp?.name} />
     </div>
   );
