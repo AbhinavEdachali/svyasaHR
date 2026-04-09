@@ -35,7 +35,7 @@
  * - Audit trail for all verifications
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   FileCheck,
   AlertCircle,
@@ -229,7 +229,7 @@ export const OnboardingDocuments = () => {
   const documents = joinerData?.documents || [];
 
   // State for verification notes
-  const [verificationNotes, setVerificationNotes] = useState({});
+
 
   /**
    * GROUP DOCUMENTS BY CATEGORY

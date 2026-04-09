@@ -220,11 +220,7 @@ const OffersAndJoining = () => {
     alert(`Viewing offer for ${offerName}.\n\n(Future: Opens offer letter PDF preview)`);
   };
 
-  const handleChangeStatus = (offerId, newStatus) => {
-    setOffers(offers.map(offer =>
-      offer.id === offerId ? { ...offer, offerStatus: newStatus } : offer
-    ));
-  };
+
 
   const handleMoveToOnboarding = (offerId) => {
     const offer = offers.find(o => o.id === offerId);

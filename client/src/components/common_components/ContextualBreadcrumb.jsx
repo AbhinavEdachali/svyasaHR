@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronRight, Home, ChevronDown, Briefcase, Users, Calendar, FileText, CheckCircle, FileCheck, GraduationCap } from 'lucide-react';
+import { ChevronRight, Home, ChevronDown, Briefcase, Users, Calendar, FileText, CheckCircle, FileCheck, GraduationCap, Clock } from 'lucide-react';
 
 /**
  * =====================================================
@@ -169,6 +169,29 @@ const BREADCRUMB_CONFIG = {
       { label: 'Exit Management', path: '/exit', current: true }
     ],
     hasDropdown: false,
+  },
+  '/attendance': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Attendance', path: '/attendance', current: true }
+    ],
+    hasDropdown: true,
+    dropdownPosition: 1
+  },
+  '/attendance/table': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Attendance', path: '/attendance', hasDropdown: true },
+      { label: 'Company Attendance', path: '/attendance/table', current: true }
+    ]
+  },
+  '/attendance/employee/:employeeId': {
+    breadcrumbs: [
+      { label: 'Home', path: '/dashboard', icon: Home },
+      { label: 'Attendance', path: '/attendance', hasDropdown: true },
+      { label: 'Company Attendance', path: '/attendance/table' },
+      { label: 'Employee Attendance', path: null, current: true }
+    ]
   }
 };
 
@@ -238,7 +261,26 @@ const ONBOARDING_QUICK_NAV = [
     category: 'Onboarding Process',
     items: [
       { label: 'Induction & Orientation', path: '#', icon: Briefcase, disabled: true },
-      { label: 'Training Assignment', path: '#', icon: GraduationCap, disabled: true }
+    ]
+  }
+];
+
+// =====================================================
+// ATTENDANCE QUICK NAVIGATION DROPDOWN
+// =====================================================
+const ATTENDANCE_QUICK_NAV = [
+  {
+    category: 'Attendance Management',
+    items: [
+      { label: 'Attendance Overview', path: '/attendance', icon: Home },
+      { label: 'Company Attendance', path: '/attendance/table', icon: Users }
+    ]
+  },
+  {
+    category: 'Time & Leave',
+    items: [
+      { label: 'Timesheet Approvals', path: '#', icon: Clock, disabled: true },
+      { label: 'Leave Requests', path: '#', icon: Calendar, disabled: true }
     ]
   }
 ];
@@ -357,8 +399,65 @@ const RecruitmentQuickNav = ({ isOpen, onClose }) => {
             );
           })}
 
-          {/* Divider */}
           {idx < RECRUITMENT_QUICK_NAV.length - 1 && (
+            <div className="my-1 border-t border-gray-100" />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// =====================================================
+// COMPONENT: Attendance Quick Nav Dropdown
+// =====================================================
+const AttendanceQuickNav = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
+
+  if (!isOpen) return null;
+
+  const handleNavigation = (path, disabled) => {
+    if (disabled) {
+      alert('This feature is coming soon!');
+      return;
+    }
+    if (path !== '#') {
+      navigate(path);
+      onClose();
+    }
+  };
+
+  return (
+    <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-50">
+      {ATTENDANCE_QUICK_NAV.map((section, idx) => (
+        <div key={idx}>
+          {/* Section Header */}
+          <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            {section.category}
+          </div>
+
+          {/* Section Items */}
+          {section.items.map((item, itemIdx) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={itemIdx}
+                onClick={() => handleNavigation(item.path, item.disabled)}
+                disabled={item.disabled}
+                className={`w-full text-left px-4 py-2 flex items-center gap-3 text-sm transition-colors ${
+                  item.disabled
+                    ? 'text-gray-400 cursor-not-allowed opacity-60'
+                    : 'text-gray-700 hover:bg-orange-50 hover:text-orange-700'
+                }`}
+              >
+                <Icon size={16} className="flex-shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+
+          {/* Divider */}
+          {idx < ATTENDANCE_QUICK_NAV.length - 1 && (
             <div className="my-1 border-t border-gray-100" />
           )}
         </div>
@@ -515,6 +614,12 @@ const ContextualBreadcrumb = ({ userName = 'User' }) => {
                   )}
                   {breadcrumbs[idx].label === 'Onboarding' && (
                     <OnboardingQuickNav
+                      isOpen={openDropdown === idx}
+                      onClose={() => setOpenDropdown(null)}
+                    />
+                  )}
+                  {breadcrumbs[idx].label === 'Attendance' && (
+                    <AttendanceQuickNav
                       isOpen={openDropdown === idx}
                       onClose={() => setOpenDropdown(null)}
                     />

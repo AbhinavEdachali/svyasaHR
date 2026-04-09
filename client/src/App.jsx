@@ -7,6 +7,7 @@ import MainLayout from "./components/common_components/MainLayout";
 import "react-toastify/dist/ReactToastify.css";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { EmployeeProvider } from "./context/EmployeeContext";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 
@@ -42,8 +43,10 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <AppContent />
-      <ToastContainer position="top-right" />
+      <EmployeeProvider>
+        <AppContent />
+        <ToastContainer position="top-right" />
+      </EmployeeProvider>
     </AuthProvider>
   );
 }

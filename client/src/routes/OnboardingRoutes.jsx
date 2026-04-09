@@ -1,57 +1,31 @@
-/**
- * OnboardingRoutes.jsx
- * 
- * Separate routing configuration for the Onboarding module
- * Follows the same pattern as RecruitmentRoutes
- * 
- * Routes:
- * /onboarding - Onboarding main hub (overview & navigation)
- * /onboarding/new-joiners - Coming Soon
- * /onboarding/documents - Document verification sub-module (future)
- * /onboarding/induction - Induction & orientation tracking (future)
- * /onboarding/training - Training assignment management (future)
- * /onboarding/joiner/:joinerId - Individual joiner profile (future)
- */
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { OnboardingProvider } from '../pages/onboarding/context/OnboardingContext';
 
-import React from "react";
-import { Routes, Route } from "react-router-dom";
-import OnboardingMain from "../pages/onboarding/OnboardingMain";
-import NewJoiners from "../pages/onboarding/NewJoiners";
-import OnboardingProfile from "../pages/onboarding/OnboardingProfile";
-import OnboardingDocuments from "../pages/onboarding/OnboardingDocuments";
+// Pages
+import OnboardingDashboard from '../pages/onboarding/OnboardingDashboard';
+import NewHires from '../pages/onboarding/NewHires';
+import EmployeeOnboardingProfile from '../pages/onboarding/EmployeeOnboardingProfile';
+import OnboardingTasks from '../pages/onboarding/OnboardingTasks';
+import DocumentCollection from '../pages/onboarding/DocumentCollection';
+import OrientationSchedule from '../pages/onboarding/OrientationSchedule';
+import OnboardingAnalytics from '../pages/onboarding/OnboardingAnalytics';
 
 const OnboardingRoutes = () => {
   return (
-    <Routes>
-      {/* Main Onboarding Hub */}
-      <Route path="/" element={<OnboardingMain />} />
-
-      {/* 
-        ONBOARDING SUB-MODULES
-        Each sub-module handles a specific part of the onboarding workflow
-      */}
-
-      {/* New Joiners Management */}
-      <Route path="/new-joiners" element={<NewJoiners />} />
-
-      {/* Individual Joiner Onboarding Profile */}
-      <Route path="/joiner/:joinerId" element={<OnboardingProfile />} />
-
-      {/* Document Verification for a Joiner */}
-      <Route path="/joiner/:joinerId/documents" element={<OnboardingDocuments />} />
-
-      {/* Document Verification */}
-      {/* <Route path="/documents" element={<DocumentVerification />} /> */}
-
-      {/* Induction & Orientation */}
-      {/* <Route path="/induction" element={<Induction />} /> */}
-
-      {/* Training Assignment */}
-      {/* <Route path="/training" element={<TrainingAssignment />} /> */}
-
-      {/* Individual Joiner Profile */}
-      {/* <Route path="/joiner/:joinerId" element={<JoinerProfile />} /> */}
-    </Routes>
+    <OnboardingProvider>
+      <Routes>
+        <Route path="/" element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<OnboardingDashboard />} />
+        <Route path="new-hires" element={<NewHires />} />
+        <Route path="employee/:employeeId" element={<EmployeeOnboardingProfile />} />
+        <Route path="tasks" element={<OnboardingTasks />} />
+        <Route path="documents" element={<DocumentCollection />} />
+        <Route path="orientation" element={<OrientationSchedule />} />
+        <Route path="analytics" element={<OnboardingAnalytics />} />
+        <Route path="*" element={<Navigate to="dashboard" replace />} />
+      </Routes>
+    </OnboardingProvider>
   );
 };
 

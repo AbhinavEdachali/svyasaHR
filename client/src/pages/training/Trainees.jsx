@@ -236,7 +236,7 @@ const TRAINING_STATUS = {
 
 export const Trainees = () => {
   const navigate = useNavigate();
-  const [trainees, setTrainees] = useState(mockTraineesData);
+  const [trainees] = useState(mockTraineesData);
   const [searchTerm, setSearchTerm] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -546,11 +546,10 @@ export const Trainees = () => {
                               <button
                                 onClick={() => handleSendReminder(trainee.id)}
                                 disabled={isReminderSent}
-                                className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-1 ${
-                                  isReminderSent
+                                className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-1 ${isReminderSent
                                     ? 'bg-green-100 text-green-700 border border-green-300 cursor-default'
                                     : 'text-gray-700 border border-gray-300 hover:bg-gray-50'
-                                }`}
+                                  }`}
                                 title="Send training reminder"
                               >
                                 <Send size={14} />

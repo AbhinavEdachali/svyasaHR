@@ -1,537 +1,238 @@
-/**
- * NewJoiners.jsx
- * 
- * ONBOARDING MODULE - NEW JOINERS PAGE
- * ====================================
- * This page displays all newly joined candidates who have accepted offers
- * and transitioned to the onboarding module.
- * 
- * WORKFLOW CONTEXT:
- * Recruitment: Offers & Joining (Offer Accepted)
- *   ↓
- * Onboarding: OnboardingMain (overview)
- *   ↓
- * Onboarding: NewJoiners (THIS PAGE) - Lists all newly joined employees
- *   ↓
- * Onboarding: Joiner Onboarding Profile (individual detail page)
- * 
- * PAGE ROLE:
- * - Display all candidates who just joined
- * - Show onboarding status for each joiner
- * - Provide quick access to individual onboarding profiles
- * - Allow HR to send reminders for pending onboarding tasks
- * - Track joining date and onboarding progress
- * 
- * FEATURES:
- * - List/Table view of all new joiners
- * - Status badges (color-coded)
- * - Search and filter capabilities
- * - Quick action buttons (View Profile, Send Reminder)
- * - Department grouping (future enhancement)
- * 
- * FUTURE ENHANCEMENTS:
- * - Filter by department, location, joining date
- * - Sort by status, name, joining date
- * - Bulk actions (send reminders, assign mentors)
- * - Export joiner data
- * - Auto-reminders for overdue onboarding tasks
- * - Mentor assignment interface
- */
-
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users,
-  Mail,
-  Phone,
-  MapPin,
-  Briefcase,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  Send,
-  User,
-  ArrowRight,
   Search,
   Filter,
+  Users,
+  Briefcase,
+  MapPin,
+  Clock,
+  AlertCircle,
+  ChevronRight,
+  MoreVertical,
+  CheckCircle,
+  X,
+  Plus
 } from 'lucide-react';
-import ContextualBreadcrumb from '../../components/common_components/ContextualBreadcrumb';
 
-/**
- * MOCK DATA: New joiners from the onboarding pool
- * These candidates have accepted offers and are now in the onboarding process
- */
-const mockNewJoinersData = [
-  {
-    id: 1,
-    name: 'Sarah Johnson',
-    email: 'sarah.johnson@company.com',
-    phone: '+1-555-0101',
-    jobTitle: 'Senior Product Manager',
-    department: 'Product',
-    officeLocation: 'New York',
-    joiningDate: '2025-02-15',
-    onboardingStatus: 'documents_submitted', // offer_accepted, documents_submitted, verified, induction_scheduled, training_assigned
-    daysInOnboarding: 2,
-    mentor: 'John Smith',
-    profileImage: '👩‍💼',
-  },
-  {
-    id: 2,
-    name: 'Michael Chen',
-    email: 'michael.chen@company.com',
-    phone: '+1-555-0102',
-    jobTitle: 'Full Stack Developer',
-    department: 'Engineering',
-    officeLocation: 'San Francisco',
-    joiningDate: '2025-02-20',
-    onboardingStatus: 'offer_accepted',
-    daysInOnboarding: 5,
-    mentor: null,
-    profileImage: '👨‍💻',
-  },
-  {
-    id: 3,
-    name: 'Emily Rodriguez',
-    email: 'emily.rodriguez@company.com',
-    phone: '+1-555-0103',
-    jobTitle: 'HR Specialist',
-    department: 'Human Resources',
-    officeLocation: 'Chicago',
-    joiningDate: '2025-02-10',
-    onboardingStatus: 'verified',
-    daysInOnboarding: 7,
-    mentor: 'Lisa Wong',
-    profileImage: '👩‍💼',
-  },
-  {
-    id: 4,
-    name: 'James Wilson',
-    email: 'james.wilson@company.com',
-    phone: '+1-555-0104',
-    jobTitle: 'Senior Marketing Manager',
-    department: 'Marketing',
-    officeLocation: 'Boston',
-    joiningDate: '2025-02-05',
-    onboardingStatus: 'training_assigned',
-    daysInOnboarding: 14,
-    mentor: 'Maria Garcia',
-    profileImage: '👨‍💼',
-  },
-  {
-    id: 5,
-    name: 'Lisa Thompson',
-    email: 'lisa.thompson@company.com',
-    phone: '+1-555-0105',
-    jobTitle: 'Data Analyst',
-    department: 'Analytics',
-    officeLocation: 'Seattle',
-    joiningDate: '2025-02-18',
-    onboardingStatus: 'documents_submitted',
-    daysInOnboarding: 0,
-    mentor: null,
-    profileImage: '👩‍💼',
-  },
-  {
-    id: 6,
-    name: 'David Kumar',
-    email: 'david.kumar@company.com',
-    phone: '+1-555-0106',
-    jobTitle: 'UX/UI Designer',
-    department: 'Design',
-    officeLocation: 'Austin',
-    joiningDate: '2025-02-22',
-    onboardingStatus: 'offer_accepted',
-    daysInOnboarding: 2,
-    mentor: null,
-    profileImage: '👨‍💼',
-  },
+const styles = `
+  @keyframes slideInUpFade {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .animate-slide-up {
+    animation: slideInUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+`;
+
+// --- MOCK DATA ---
+const mockJoinersData = [
+  { id: 1, name: 'Sarah Johnson', email: 'sarah.j@company.com', phone: '+1-555-0101', jobTitle: 'Senior Product Manager', department: 'Product', officeLocation: 'New York', joiningDate: '2025-02-15', stage: 'documents_submitted', daysInStage: 2, profileImage: 'SJ' },
+  { id: 2, name: 'Michael Chen', email: 'michael.c@company.com', phone: '+1-555-0102', jobTitle: 'Full Stack Developer', department: 'Engineering', officeLocation: 'San Francisco', joiningDate: '2025-02-20', stage: 'offer_accepted', daysInStage: 5, profileImage: 'MC' },
+  { id: 3, name: 'Emily Rodriguez', email: 'emily.r@company.com', phone: '+1-555-0103', jobTitle: 'HR Specialist', department: 'Human Resources', officeLocation: 'Chicago', joiningDate: '2025-02-10', stage: 'verified', daysInStage: 7, profileImage: 'ER' },
+  { id: 4, name: 'James Wilson', email: 'james.w@company.com', phone: '+1-555-0104', jobTitle: 'Senior Marketing Manager', department: 'Marketing', officeLocation: 'Boston', joiningDate: '2025-02-05', stage: 'training_assigned', daysInStage: 14, profileImage: 'JW' },
+  { id: 5, name: 'Lisa Thompson', email: 'lisa.t@company.com', phone: '+1-555-0105', jobTitle: 'Data Analyst', department: 'Analytics', officeLocation: 'Seattle', joiningDate: '2025-02-18', stage: 'documents_submitted', daysInStage: 0, profileImage: 'LT' },
+  { id: 6, name: 'David Kumar', email: 'david.k@company.com', phone: '+1-555-0106', jobTitle: 'UX Designer', department: 'Design', officeLocation: 'Austin', joiningDate: '2025-02-22', stage: 'offer_accepted', daysInStage: 2, profileImage: 'DK' },
+  { id: 7, name: 'Anna Simmons', email: 'anna.s@company.com', phone: '+1-555-0107', jobTitle: 'Account Executive', department: 'Sales', officeLocation: 'New York', joiningDate: '2025-02-25', stage: 'induction_completed', daysInStage: 1, profileImage: 'AS' },
+  { id: 8, name: 'Robert Fox', email: 'robert.f@company.com', phone: '+1-555-0108', jobTitle: 'DevOps Engineer', department: 'Engineering', officeLocation: 'Remote', joiningDate: '2025-03-01', stage: 'offer_accepted', daysInStage: 8, profileImage: 'RF' },
 ];
 
-/**
- * ONBOARDING STATUS CONFIGURATION
- * Defines status stages with colors, icons, and labels
- */
-const ONBOARDING_STATUS = {
-  offer_accepted: {
-    label: 'Offer Accepted',
-    color: 'bg-green-100',
-    textColor: 'text-green-800',
-    borderColor: 'border-green-300',
-    icon: CheckCircle,
-    description: 'Offer accepted, joining approved',
-  },
-  documents_submitted: {
-    label: 'Documents Submitted',
-    color: 'bg-blue-100',
-    textColor: 'text-blue-800',
-    borderColor: 'border-blue-300',
-    icon: Mail,
-    description: 'Awaiting document verification',
-  },
-  verified: {
-    label: 'Verified',
-    color: 'bg-amber-100',
-    textColor: 'text-amber-800',
-    borderColor: 'border-amber-300',
-    icon: CheckCircle,
-    description: 'Documents verified, ready for induction',
-  },
-  induction_scheduled: {
-    label: 'Induction Scheduled',
-    color: 'bg-purple-100',
-    textColor: 'text-purple-800',
-    borderColor: 'border-purple-300',
-    icon: Briefcase,
-    description: 'Induction session scheduled',
-  },
-  training_assigned: {
-    label: 'Training Assigned',
-    color: 'bg-orange-100',
-    textColor: 'text-orange-800',
-    borderColor: 'border-orange-300',
-    icon: Users,
-    description: 'Role-specific training assigned',
-  },
+const ONBOARDING_STAGES = {
+  'offer_accepted': { label: 'Offer Accepted', dot: 'bg-emerald-400' },
+  'documents_submitted': { label: 'Documents Pending', dot: 'bg-blue-400' },
+  'verified': { label: 'Verified', dot: 'bg-indigo-400' },
+  'induction_completed': { label: 'Induction Done', dot: 'bg-purple-400' },
+  'training_assigned': { label: 'Training Active', dot: 'bg-orange-500' },
 };
 
 export const NewJoiners = () => {
   const navigate = useNavigate();
-  const [joiners, setJoiners] = useState(mockNewJoinersData);
   const [searchTerm, setSearchTerm] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [reminderSent, setReminderSent] = useState({});
+  const [filterStage, setFilterStage] = useState('all');
+  const [filterDepartment, setFilterDepartment] = useState('all');
 
-  /**
-   * GET UNIQUE DEPARTMENTS
-   * For filtering purposes
-   */
-  const departments = useMemo(
-    () => ['all', ...new Set(joiners.map((j) => j.department))],
-    [joiners]
-  );
+  const departments = useMemo(() => ['all', ...new Set(mockJoinersData.map(j => j.department))], []);
+  const stages = useMemo(() => ['all', ...Object.keys(ONBOARDING_STAGES)], []);
 
-  /**
-   * FILTER JOINERS
-   * Apply search, department, and status filters
-   */
   const filteredJoiners = useMemo(() => {
-    return joiners.filter((joiner) => {
-      const matchesSearch =
-        searchTerm === '' ||
+    return mockJoinersData.filter(joiner => {
+      const matchesSearch = 
         joiner.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        joiner.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         joiner.jobTitle.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesDepartment =
-        departmentFilter === 'all' || joiner.department === departmentFilter;
-
-      const matchesStatus =
-        statusFilter === 'all' || joiner.onboardingStatus === statusFilter;
-
-      return matchesSearch && matchesDepartment && matchesStatus;
+      const matchesStage = filterStage === 'all' || joiner.stage === filterStage;
+      const matchesDept = filterDepartment === 'all' || joiner.department === filterDepartment;
+      
+      return matchesSearch && matchesStage && matchesDept;
     });
-  }, [joiners, searchTerm, departmentFilter, statusFilter]);
+  }, [searchTerm, filterStage, filterDepartment]);
 
-  /**
-   * HANDLERS
-   */
-  const handleViewProfile = (joinerId) => {
-    navigate(`/onboarding/joiner/${joinerId}`);
-  };
-
-  const handleSendReminder = (joinerId) => {
-    const joiner = joiners.find((j) => j.id === joinerId);
-    if (!joiner) return;
-
-    // Mark reminder as sent
-    setReminderSent({
-      ...reminderSent,
-      [joinerId]: true,
-    });
-
-    // Show confirmation
-    alert(`Reminder sent to ${joiner.name} (${joiner.email})`);
-
-    // Reset after 3 seconds
-    setTimeout(() => {
-      setReminderSent((prev) => {
-        const updated = { ...prev };
-        delete updated[joinerId];
-        return updated;
-      });
-    }, 3000);
-  };
 
   return (
-    <div className="min-h-screen bg-white">
-
-      <div className="px-6 py-8">
-        {/* PAGE HEADER */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900">New Joiners</h1>
-          <p className="text-gray-600 text-lg mt-2">
-            Manage and track newly joined employees in the onboarding process
-          </p>
-        </div>
-
-        {/* SUMMARY STATS */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-            <p className="text-gray-600 text-sm font-medium">Total Joiners</p>
-            <p className="text-3xl font-bold text-gray-900 mt-2">{joiners.length}</p>
-          </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-            <p className="text-gray-600 text-sm font-medium">Pending Documents</p>
-            <p className="text-3xl font-bold text-blue-600 mt-2">
-              {joiners.filter((j) => j.onboardingStatus === 'offer_accepted').length}
-            </p>
-          </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-            <p className="text-gray-600 text-sm font-medium">In Progress</p>
-            <p className="text-3xl font-bold text-amber-600 mt-2">
-              {joiners.filter(
-                (j) =>
-                  j.onboardingStatus !== 'offer_accepted' &&
-                  j.onboardingStatus !== 'training_assigned'
-              ).length}
-            </p>
-          </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-            <p className="text-gray-600 text-sm font-medium">Training Started</p>
-            <p className="text-3xl font-bold text-orange-600 mt-2">
-              {joiners.filter((j) => j.onboardingStatus === 'training_assigned').length}
-            </p>
-          </div>
-        </div>
-
-        {/* FILTERS AND SEARCH */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* SEARCH */}
+    <>
+      <style>{styles}</style>
+      <div className="flex-1 overflow-y-auto bg-gray-50/30 min-h-screen font-sans text-gray-900 selection:bg-orange-100 selection:text-orange-900 pb-12">
+        <div className="max-w-7xl mx-auto px-6 py-10">
+          
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 animate-slide-up" style={{ animationDelay: '0ms' }}>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Search by Name, Email, or Role
-              </label>
+              <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Joiners Directory</h1>
+              <p className="text-sm text-gray-500 mt-1.5 font-medium">Manage all candidates currently in the onboarding pipeline.</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => navigate(-1)}
+                className="px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-semibold hover:border-gray-300 hover:bg-gray-50 transition-all shadow-sm"
+              >
+                Back to Dashboard
+              </button>
+              <button className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-gray-900 to-gray-800 text-white rounded-lg text-sm font-semibold hover:shadow-lg hover:shadow-gray-900/20 transition-all duration-300 transform hover:-translate-y-0.5">
+                <Plus size={16} />
+                Manual Entry
+              </button>
+            </div>
+          </div>
+
+          {/* Filters & Search */}
+          <div className="bg-white border text-left border-gray-200 rounded-xl shadow-sm p-4 mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center animate-slide-up" style={{ animationDelay: '100ms' }}>
+            <div className="relative w-full sm:w-1/3 group">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={18} />
+              <input
+                type="text"
+                placeholder="Search by name or role..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 text-sm border-gray-200 rounded-lg focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all bg-gray-50 hover:bg-white"
+              />
+              {searchTerm && (
+                <button 
+                  onClick={() => setSearchTerm('')} 
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            
+            <div className="flex w-full sm:w-auto items-center gap-3">
               <div className="relative">
-                <Search size={18} className="absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search joiners..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-                />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                <select
+                  value={filterDepartment}
+                  onChange={(e) => setFilterDepartment(e.target.value)}
+                  className="pl-9 pr-8 py-2 text-sm border-gray-200 rounded-lg focus:border-orange-500 focus:ring-1 focus:ring-orange-500 bg-gray-50 hover:bg-white transition-colors cursor-pointer appearance-none"
+                >
+                  {departments.map(dept => (
+                    <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="relative">
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                <select
+                  value={filterStage}
+                  onChange={(e) => setFilterStage(e.target.value)}
+                  className="pl-9 pr-8 py-2 text-sm border-gray-200 rounded-lg focus:border-orange-500 focus:ring-1 focus:ring-orange-500 bg-gray-50 hover:bg-white transition-colors cursor-pointer appearance-none"
+                >
+                  {stages.map(stage => (
+                    <option key={stage} value={stage}>
+                      {stage === 'all' ? 'All Stages' : ONBOARDING_STAGES[stage].label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
-
-            {/* DEPARTMENT FILTER */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Department
-              </label>
-              <select
-                value={departmentFilter}
-                onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                {departments.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept === 'all' ? 'All Departments' : dept}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* STATUS FILTER */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Onboarding Status
-              </label>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                <option value="all">All Status</option>
-                {Object.entries(ONBOARDING_STATUS).map(([key, status]) => (
-                  <option key={key} value={key}>
-                    {status.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
-        </div>
 
-        {/* JOINERS TABLE / LIST */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
-          {filteredJoiners.length === 0 ? (
-            <div className="text-center py-12">
-              <Users size={48} className="mx-auto text-gray-300 mb-4" />
-              <p className="text-gray-600 font-medium">No joiners found</p>
-              <p className="text-gray-500 text-sm mt-1">
-                Try adjusting your filters or search term
-              </p>
+          {/* Directory List Container */}
+          <div className="bg-white border text-left border-gray-200 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden animate-slide-up" style={{ animationDelay: '150ms' }}>
+            
+            {/* Header Row */}
+            <div className="grid grid-cols-12 gap-4 px-6 py-4 bg-gray-50/80 border-b border-gray-200 text-xs font-bold text-gray-500 uppercase tracking-wider backdrop-blur-sm">
+              <div className="col-span-4">Candidate & Role</div>
+              <div className="col-span-3">Department & Location</div>
+              <div className="col-span-3">Pipeline Stage</div>
+              <div className="col-span-2 text-right">Actions</div>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                {/* TABLE HEADER */}
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Joiner
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Role & Department
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Joining Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Mentor
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
 
-                {/* TABLE BODY */}
-                <tbody className="divide-y divide-gray-200">
-                  {filteredJoiners.map((joiner) => {
-                    const statusConfig = ONBOARDING_STATUS[joiner.onboardingStatus];
-                    const StatusIcon = statusConfig?.icon || Clock;
-                    const isReminderSent = reminderSent[joiner.id];
+            {/* List Body */}
+            <div className="divide-y divide-gray-100">
+              {filteredJoiners.length === 0 ? (
+                <div className="px-6 py-12 text-center flex flex-col items-center justify-center text-gray-500">
+                  <AlertCircle size={32} className="text-gray-300 mb-3" />
+                  <p className="text-sm font-semibold">No joiners match your filters.</p>
+                  <button onClick={() => {setSearchTerm(''); setFilterStage('all'); setFilterDepartment('all');}} className="mt-3 text-sm text-orange-600 hover:text-orange-700 font-medium hover:underline">Clear filters</button>
+                </div>
+              ) : (
+                filteredJoiners.map((joiner, index) => {
+                  const stageInfo = ONBOARDING_STAGES[joiner.stage];
+                  return (
+                    <div 
+                      key={joiner.id} 
+                      onClick={() => navigate(`/onboarding/joiner/${joiner.id}`)}
+                      className="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-orange-50/20 transition-all duration-300 group cursor-pointer animate-slide-up"
+                      style={{ animationDelay: `${150 + (index * 40)}ms` }}
+                    >
+                      
+                      {/* Column 1: Profile */}
+                      <div className="col-span-4 flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-sm font-bold text-gray-700 tracking-tighter group-hover:bg-orange-50 group-hover:text-orange-600 group-hover:border-orange-200 transition-colors shadow-sm">
+                          {joiner.profileImage}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-gray-900 group-hover:text-orange-600 transition-colors">{joiner.name}</p>
+                          <p className="text-xs text-gray-500 font-medium mt-0.5">{joiner.jobTitle}</p>
+                        </div>
+                      </div>
 
-                    return (
-                      <tr
-                        key={joiner.id}
-                        className="hover:bg-gray-50 transition-colors"
-                      >
-                        {/* JOINER NAME & CONTACT */}
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="text-2xl">{joiner.profileImage}</div>
-                            <div>
-                              <p className="font-semibold text-gray-900">{joiner.name}</p>
-                              <p className="text-sm text-gray-600">{joiner.email}</p>
-                              <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                                <Phone size={12} /> {joiner.phone}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
+                      {/* Column 2: Dept / Location */}
+                      <div className="col-span-3 space-y-1">
+                        <p className="text-sm text-gray-700 font-medium flex items-center gap-2">
+                          <Briefcase size={12} className="text-gray-400" />
+                          {joiner.department}
+                        </p>
+                        <p className="text-xs text-gray-500 flex items-center gap-2">
+                          <MapPin size={12} className="text-gray-400" />
+                          {joiner.officeLocation}
+                        </p>
+                      </div>
 
-                        {/* ROLE & DEPARTMENT */}
-                        <td className="px-6 py-4">
-                          <div>
-                            <p className="font-medium text-gray-900 flex items-center gap-2">
-                              <Briefcase size={16} className="text-orange-600" />
-                              {joiner.jobTitle}
-                            </p>
-                            <p className="text-sm text-gray-600 mt-1">
-                              {joiner.department} • {joiner.officeLocation}
-                            </p>
-                          </div>
-                        </td>
-
-                        {/* JOINING DATE */}
-                        <td className="px-6 py-4">
-                          <div>
-                            <p className="font-medium text-gray-900">{joiner.joiningDate}</p>
-                            <p className="text-xs text-gray-600 mt-1">
-                              {joiner.daysInOnboarding} days in onboarding
-                            </p>
-                          </div>
-                        </td>
-
-                        {/* STATUS BADGE */}
-                        <td className="px-6 py-4">
-                          <div
-                            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-medium text-sm ${statusConfig?.color} ${statusConfig?.textColor} border ${statusConfig?.borderColor}`}
-                          >
-                            <StatusIcon size={14} />
-                            {statusConfig?.label || 'Unknown'}
-                          </div>
-                        </td>
-
-                        {/* MENTOR */}
-                        <td className="px-6 py-4">
-                          {joiner.mentor ? (
-                            <div>
-                              <p className="font-medium text-gray-900 flex items-center gap-2">
-                                <User size={14} className="text-blue-600" />
-                                {joiner.mentor}
-                              </p>
-                            </div>
+                      {/* Column 3: Stage */}
+                      <div className="col-span-3">
+                        <div className="flex items-center gap-2">
+                           <span className={`w-2 h-2 rounded-full shadow-sm ${stageInfo.dot}`}></span>
+                           <span className="text-sm font-semibold text-gray-800">{stageInfo.label}</span>
+                        </div>
+                        <p className="text-xs text-gray-500 font-medium mt-1 flex items-center gap-1.5">
+                          {joiner.daysInStage > 7 ? (
+                            <span className="text-red-500 flex items-center gap-1"><AlertCircle size={10} /> Active for {joiner.daysInStage} days</span>
                           ) : (
-                            <p className="text-gray-500 text-sm italic">Not assigned</p>
+                            <span>In stage {joiner.daysInStage} days</span>
                           )}
-                        </td>
+                        </p>
+                      </div>
 
-                        {/* ACTIONS */}
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => handleViewProfile(joiner.id)}
-                              className="px-3 py-1.5 text-sm font-medium text-orange-600 border border-orange-300 rounded-lg hover:bg-orange-50 transition-colors"
-                              title="View onboarding profile"
-                            >
-                              <User size={16} className="inline mr-1" />
-                              Profile
-                            </button>
+                      {/* Column 4: Actions */}
+                      <div className="col-span-2 flex items-center justify-end gap-3">
+                        <button 
+                          className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors border border-transparent hover:border-orange-200"
+                          title="Quick View"
+                          onClick={(e) => { e.stopPropagation(); navigate(`/onboarding/joiner/${joiner.id}`); }}
+                        >
+                          <ChevronRight size={18} className="transform group-hover:translate-x-0.5 transition-transform" />
+                        </button>
+                      </div>
 
-                            <button
-                              onClick={() => handleSendReminder(joiner.id)}
-                              disabled={isReminderSent}
-                              className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-1 ${
-                                isReminderSent
-                                  ? 'bg-green-100 text-green-700 border border-green-300 cursor-default'
-                                  : 'text-gray-700 border border-gray-300 hover:bg-gray-50'
-                              }`}
-                              title="Send onboarding reminder"
-                            >
-                              <Send size={14} />
-                              {isReminderSent ? 'Sent!' : 'Remind'}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </div>
+                  );
+                })
+              )}
             </div>
-          )}
-        </div>
-
-        {/* WORKFLOW CONTEXT */}
-        <div className="mt-8 p-6 bg-blue-50 border border-blue-200 rounded-lg">
-          <p className="text-gray-900 font-medium mb-2">📋 New Joiners Workflow</p>
-          <p className="text-gray-700 text-sm leading-relaxed">
-            This page displays all employees who have accepted offers and entered the onboarding
-            process. From here, HR can track their progress through various onboarding stages:
-            documents submission, verification, induction scheduling, and training assignment.
-            Click "Profile" to access detailed onboarding information and manage individual
-            joiner workflows. Use "Remind" to send automated reminders for pending onboarding
-            tasks.
-          </p>
-          <div className="mt-3 text-xs text-gray-600 space-y-1">
-            <p>
-              ✨ <strong>Future Enhancements:</strong> Mentor assignment, bulk actions, department
-              grouping, onboarding checklists, auto-reminders for overdue tasks, and completion
-              analytics.
-            </p>
           </div>
+          
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

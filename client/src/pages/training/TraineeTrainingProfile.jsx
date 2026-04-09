@@ -639,11 +639,10 @@ export const TraineeTrainingProfile = () => {
                 <button
                   onClick={handleViewCertificate}
                   disabled={trainee.trainingStatus !== 'completed'}
-                  className={`w-full font-semibold py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 ${
-                    trainee.trainingStatus === 'completed'
+                  className={`w-full font-semibold py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 ${trainee.trainingStatus === 'completed'
                       ? 'bg-orange-100 text-orange-700 border border-orange-300 hover:bg-orange-200'
                       : 'bg-gray-100 text-gray-400 border border-gray-300 cursor-not-allowed'
-                  }`}
+                    }`}
                 >
                   <Award size={18} />
                   View Certificate
